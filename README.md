@@ -12,9 +12,17 @@ npm install
 npm start
 ```
 
-## Domande
+## Materie, capitoli e domande
 
-Ogni file in `src/data` è una materia: il nome del file è il nome mostrato nell'app.
+Le cartelle in `src/data` sono le materie, i file al loro interno i capitoli.
+Nomi di cartella e di file sono quelli mostrati nell'app.
+
+```text
+src/data/
+  Farmacologia/
+    Membrane.json
+    Appunti.json
+```
 
 ```json
 [
@@ -32,12 +40,13 @@ e restano escluse dai quiz.
 
 ## Aggiungere o modificare le domande
 
-1. Nell'app, aggiungi o modifica le domande. Le modifiche restano **solo nel browser**.
-2. In "Domande", scegli la materia e premi **Esporta**.
-3. Metti il file in `src/data`, sostituendo quello con lo stesso nome.
+1. Nell'app crea la materia e il capitolo, poi aggiungi le domande dalla scheda del capitolo.
+   Le modifiche restano **solo nel browser**, comprese materie e capitoli ancora vuoti.
+2. In "Domande", scegli materia e capitolo e premi **Esporta**.
+3. Metti il file in `src/data/<Materia>`, sostituendo quello con lo stesso nome.
 4. Fai commit e push, poi pubblica di nuovo l'app.
 
 Quando il file pubblicato coincide con le modifiche locali, l'avviso "da esportare" sparisce.
-Per eliminare una materia ovunque, cancella il suo file da `src/data`.
+Per eliminare un capitolo ovunque, cancella il suo file.
 
 I punteggi restano nel browser e non vengono esportati.

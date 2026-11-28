@@ -2,10 +2,10 @@ import { useState } from 'react';
 import Modal from './Modal';
 import { exportContent, exportFileName } from '../lib/questions';
 
-function ExportDialog({ subject, onClose }) {
+function ExportDialog({ chapter, onClose }) {
   const [message, setMessage] = useState('');
-  const content = exportContent(subject.questions);
-  const fileName = exportFileName(subject.name);
+  const content = exportContent(chapter.questions);
+  const fileName = exportFileName(chapter.chapter);
 
   const copy = async () => {
     try {
@@ -31,11 +31,11 @@ function ExportDialog({ subject, onClose }) {
   return (
     <Modal title="Esporta domande" onClose={onClose}>
       <p className="muted">
-        {subject.name} · domande: {subject.questions.length} · file <strong>{fileName}</strong>
+        {chapter.subject} · {chapter.chapter} · domande: {chapter.questions.length} · file <strong>{fileName}</strong>
       </p>
       <textarea className="code" rows="14" readOnly spellCheck="false" aria-label="Contenuto del file" value={content} />
       <p className="muted small">
-        Metti il file in <code>src/data</code> nel repository, sostituendo quello con lo stesso nome.
+        Metti il file in <code>src/data/{chapter.subject}</code> nel repository, sostituendo quello con lo stesso nome.
         Controlla che il browser non lo abbia rinominato con “(1)”.
       </p>
       <p className="message" aria-live="polite">{message}</p>

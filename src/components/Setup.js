@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 const QUICK = [5, 10, 20, 40];
 
-function Setup({ name, total, initialCount, onStart, onCancel }) {
+function Setup({ subject, chapter, total, initialCount, onStart, onCancel }) {
   const [value, setValue] = useState(String(Math.min(initialCount || total, total)));
   const count = Number(value);
   const valid = Number.isInteger(count) && count >= 1 && count <= total;
@@ -19,7 +19,7 @@ function Setup({ name, total, initialCount, onStart, onCancel }) {
         noValidate
       >
         <div className="stack stack--tight">
-          <span className="muted small">{name} · domande disponibili: {total}</span>
+          <span className="muted small">{subject} · {chapter} · domande disponibili: {total}</span>
           <h1>A quante domande vuoi rispondere?</h1>
         </div>
         <div className="stepper">

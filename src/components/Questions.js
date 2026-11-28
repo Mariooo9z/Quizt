@@ -1,125 +1,168 @@
 import { useState } from 'react';
+import ConfirmRemove from './ConfirmRemove';
 import { exportFileName, questionProblem } from '../lib/questions';
 
-function QuestionItem({ number, item, onEdit, onRemove }) {
+function QuestionItem({ number, item, mobile, onEdit, onRemove }) {
   const [confirming, setConfirming] = useState(false);
+  const [open, setOpen] = useState(false);
   const problem = questionProblem(item);
   const options = Array.isArray(item?.options) ? item.options : [];
+  const title = String(item?.question || 'Domanda senza testo');
+  // Su telefono la domanda è chiusa finché non la si tocca.
+  const expanded = !mobile || open;
+
+  const actions = confirming ? (
+    <div className="row">
+      <span className="small">Eliminare la domanda?</span>
+      <button type="button" className="button button--dark button--small" onClick={onRemove}>Sì, elimina</button>
+      <button type="button" className="link" onClick={() => setConfirming(false)}>Annulla</button>
+    </div>
+  ) : (
+    <div className="row row--end">
+      <button type="button" className="utility-button" onClick={onEdit}>Modifica</button>
+      <button type="button" className="link link--muted" onClick={() => setConfirming(true)}>Elimina</button>
+    </div>
+  );
 
   return (
-    <article className="card stack">
-      <div className="row row--between">
-        <div className="grow question-title">
+    <article className="card question">
+      {mobile ? (
+        <button type="button" className="question__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span className="muted small">{number}</span>
-          <h3>{String(item?.question || 'Domanda senza testo')}</h3>
+          <span className="question__text">{title}</span>
+          {problem && <span className="badge badge--outline">Da correggere</span>}
+          <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+        </button>
+      ) : (
+        <div className="row row--between">
+          <div className="grow question-title">
+            <span className="muted small">{number}</span>
+            <h3>{title}</h3>
+          </div>
+          {actions}
         </div>
-        {confirming ? (
-          <div className="row">
-            <span className="small">Eliminare la domanda?</span>
-            <button type="button" className="button button--dark button--small" onClick={onRemove}>Sì, elimina</button>
-            <button type="button" className="link" onClick={() => setConfirming(false)}>Annulla</button>
-          </div>
-        ) : (
-          <div className="row">
-            <button type="button" className="utility-button" onClick={onEdit}>Modifica</button>
-            <button type="button" className="link link--muted" onClick={() => setConfirming(true)}>Elimina</button>
-          </div>
-        )}
-      </div>
-      <ul className="options" aria-label="Risposte">
-        {options.map((option, i) => {
-          const right = option === item.correctAnswer;
-          return (
-            <li key={`${i}-${option}`} className={`pill ${right ? 'pill--right' : ''}`}>
-              {String(option)}{right && ' · corretta'}
-            </li>
-          );
-        })}
-      </ul>
-      {problem && (
-        <p className="warning">
-          {problem} Non compare nei quiz finché non la correggi.
-        </p>
+      )}
+      {expanded && (
+        <>
+          <ul className="options" aria-label="Risposte">
+            {options.map((option, i) => {
+              const right = option === item.correctAnswer;
+              return (
+                <li key={`${i}-${option}`} className={`pill ${right ? 'pill--right' : ''}`}>
+                  {String(option)}{right && ' · corretta'}
+                </li>
+              );
+            })}
+          </ul>
+          {problem && (
+            <p className="warning">
+              {problem} Non compare nei quiz finché non la correggi.
+            </p>
+          )}
+          {mobile && actions}
+        </>
       )}
     </article>
   );
 }
 
-function Questions({ subjects, selected, onSelect, onAdd, onEdit, onRemove, onExport, onDiscard }) {
+function Questions({ chapters, selected, mobile, onSelect, onAdd, onEdit, onRemove, onRemoveChapter, onExport, onDiscard }) {
   const [confirmingDiscard, setConfirmingDiscard] = useState('');
-  const subject = subjects.find((item) => item.name === selected) || subjects[0];
+  const [confirmingChapter, setConfirmingChapter] = useState('');
+  const current = chapters.find((item) => item.id === selected) || chapters[0];
+  const subjects = [...new Set(chapters.map((item) => item.subject))];
+  const status = current?.status;
 
   return (
     <>
       <div className="page-title">
         <h1>Le tue domande</h1>
-        <p>Scegli una materia per controllare, modificare o cancellare le domande.</p>
+        {!mobile && <p>Scegli materia e capitolo per controllare, modificare o cancellare le domande.</p>}
       </div>
-      {!subject ? (
-        <div className="empty">Non hai ancora domande. Usa “Aggiungi domande” per iniziare.</div>
+      {!current ? (
+        <div className="empty">Non hai ancora capitoli. Creane uno dalla sezione Materie.</div>
       ) : (
         <>
-          <div className="row" role="group" aria-label="Materia">
-            {subjects.map((item) => (
-              <button
-                key={item.name}
-                type="button"
-                className="chip"
-                aria-pressed={item.name === subject.name}
-                onClick={() => onSelect(item.name)}
+          <div className="selectors">
+            <label>
+              Materia
+              <select
+                value={current.subject}
+                onChange={(event) => onSelect(chapters.find((item) => item.subject === event.target.value).id)}
               >
-                {item.name}
-              </button>
-            ))}
+                {subjects.map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+            </label>
+            <label>
+              Capitolo
+              <select value={current.id} onChange={(event) => onSelect(event.target.value)}>
+                {chapters
+                  .filter((item) => item.subject === current.subject)
+                  .map((item) => <option key={item.id} value={item.id}>{item.chapter}</option>)}
+              </select>
+            </label>
           </div>
           <div className="row row--between">
-            <h2 className="subtitle">{subject.name} · domande: {subject.questions.length}</h2>
+            <h2 className="subtitle">Domande: {current.questions.length}</h2>
             <div className="row">
-              <button type="button" className="button button--small" onClick={() => onExport(subject.name)}>Esporta</button>
-              <button type="button" className="button button--outline button--small" onClick={() => onAdd(subject.name)}>Nuova domanda</button>
+              <button type="button" className="button button--small" onClick={() => onExport(current.id)}>Esporta</button>
+              <button type="button" className="button button--outline button--small" onClick={() => onAdd(current.id)}>Nuova domanda</button>
             </div>
           </div>
-          {(subject.status === 'local' || subject.status === 'new') && (
+          {(status === 'local' || status === 'new') && (
             <div className="banner" role="status">
               Le modifiche sono salvate solo in questo browser. Premi “Esporta” e carica
-              {' '}<code>src/data/{exportFileName(subject.name)}</code> nel repository.
+              {' '}<code>src/data/{current.subject}/{exportFileName(current.chapter)}</code> nel repository.
             </div>
           )}
-          {subject.status === 'conflict' && (
+          {status === 'conflict' && (
             <div className="banner row row--between" role="status">
               <span className="grow">Il file nel repository è diverso dalla tua versione. Stai vedendo la tua.</span>
-              {confirmingDiscard === subject.name ? (
+              {confirmingDiscard === current.id ? (
                 <div className="row">
-                  <span className="small">Perderai le tue modifiche a questa materia.</span>
+                  <span className="small">Perderai le tue modifiche a questo capitolo.</span>
                   <button
                     type="button"
                     className="button button--dark button--small"
-                    onClick={() => { setConfirmingDiscard(''); onDiscard(subject.name); }}
+                    onClick={() => { setConfirmingDiscard(''); onDiscard(current.id); }}
                   >
                     Sì, sostituisci
                   </button>
                   <button type="button" className="link" onClick={() => setConfirmingDiscard('')}>Annulla</button>
                 </div>
               ) : (
-                <button type="button" className="button button--outline button--small" onClick={() => setConfirmingDiscard(subject.name)}>
+                <button type="button" className="button button--outline button--small" onClick={() => setConfirmingDiscard(current.id)}>
                   Usa la versione del repository
                 </button>
               )}
             </div>
           )}
-          {subject.questions.length === 0 && <div className="empty">Nessuna domanda in questa materia.</div>}
+          {current.questions.length === 0 && <div className="empty">Nessuna domanda in questo capitolo.</div>}
           <div className="list">
-            {subject.questions.map((item, i) => (
+            {current.questions.map((item, i) => (
               <QuestionItem
                 // La chiave cambia con il contenuto, così una conferma aperta non passa a un'altra domanda.
-                key={`${subject.name}-${i}-${subject.questions.length}-${item?.question}`}
+                key={`${current.id}-${i}-${current.questions.length}-${item?.question}`}
                 number={i + 1}
                 item={item}
-                onEdit={() => onEdit(subject.name, i)}
-                onRemove={() => onRemove(subject.name, i)}
+                mobile={mobile}
+                onEdit={() => onEdit(current.id, i)}
+                onRemove={() => onRemove(current.id, i)}
               />
             ))}
           </div>
+          {/* Su computer il capitolo si elimina dalla sua scheda. */}
+          {mobile && (confirmingChapter === current.id ? (
+            <ConfirmRemove
+              status={current.status}
+              onRemove={() => { setConfirmingChapter(''); onRemoveChapter(current.id); }}
+              onCancel={() => setConfirmingChapter('')}
+            />
+          ) : (
+            <button type="button" className="link link--muted" onClick={() => setConfirmingChapter(current.id)}>
+              Elimina capitolo
+            </button>
+          ))}
         </>
       )}
     </>

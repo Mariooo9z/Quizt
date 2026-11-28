@@ -2,7 +2,7 @@ export const MIN_OPTIONS = 2;
 export const MAX_OPTIONS = 10;
 export const LETTERS = 'ABCDEFGHIJ';
 
-// Il nome di una materia diventa il nome del file esportato.
+// I nomi di materia e capitolo diventano cartella e file nel repository.
 const FORBIDDEN_IN_NAME = /[/\\:*?"<>|]/;
 
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
@@ -35,11 +35,11 @@ export function buildQuestion({ text, options, correct }) {
   return { question, options: filled, correctAnswer };
 }
 
-export function subjectNameProblem(name) {
+export function nameProblem(name, missing) {
   const trimmed = name.trim();
-  if (!trimmed) return 'Scrivi il nome della materia.';
+  if (!trimmed) return missing;
   if (FORBIDDEN_IN_NAME.test(trimmed) || trimmed.startsWith('.')) {
-    return 'Il nome non può contenere / \\ : * ? " < > | né iniziare con un punto.';
+    return 'I nomi non possono contenere / \\ : * ? " < > | né iniziare con un punto.';
   }
   return null;
 }
