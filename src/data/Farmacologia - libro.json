@@ -1,4 +1,3 @@
-const domandeLibro = 
 [
   {
     "question": "Gli studi clinici di fase III servono a:",
@@ -404,5 +403,3 @@ const domandeLibro =
     "correctAnswer": "Ivabradina"
   }
 ]
-
-export default domandeLibro
