@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Modal from './Modal';
-import { LETTERS, MAX_OPTIONS, MIN_OPTIONS, buildQuestion, subjectNameProblem } from '../lib/questions';
+import { LETTERS, MAX_OPTIONS, MIN_OPTIONS, buildQuestion } from '../lib/questions';
 
 const blank = () => ({ text: '', options: ['', '', '', ''], correct: 0 });
 
@@ -15,10 +15,10 @@ const fromQuestion = (item) => {
   };
 };
 
+// La domanda appartiene sempre al capitolo da cui si apre la finestra.
 // `question` presente: modifica. Assente: nuove domande, una dopo l'altra.
-function QuestionDialog({ question, initialSubject, subjectNames, onSave, onClose }) {
+function QuestionDialog({ chapter, question, onSave, onClose }) {
   const editing = question !== undefined;
-  const [subject, setSubject] = useState(initialSubject);
   const [form, setForm] = useState(() => (editing ? fromQuestion(question) : blank()));
   const [message, setMessage] = useState('');
 
@@ -36,11 +36,6 @@ function QuestionDialog({ question, initialSubject, subjectNames, onSave, onClos
 
   const submit = (event) => {
     event.preventDefault();
-    const nameProblem = editing ? null : subjectNameProblem(subject);
-    if (nameProblem) {
-      setMessage(nameProblem);
-      return;
-    }
     let built;
     try {
       built = buildQuestion(form);
@@ -48,28 +43,17 @@ function QuestionDialog({ question, initialSubject, subjectNames, onSave, onClos
       setMessage(e.message);
       return;
     }
-    const saved = onSave(subject.trim(), built);
+    const count = onSave(built);
     if (!editing) {
-      setSubject(saved.name);
       setForm(blank());
-      setMessage(`Salvata. Domande in ${saved.name}: ${saved.count}.`);
+      setMessage(`Salvata. Domande nel capitolo: ${count}.`);
     }
   };
 
   return (
-    <Modal title={editing ? 'Modifica domanda' : 'Aggiungi domande'} onClose={onClose}>
+    <Modal title={editing ? 'Modifica domanda' : 'Nuova domanda'} onClose={onClose}>
+      <p className="context">{chapter.subject} › {chapter.chapter}</p>
       <form className="stack" onSubmit={submit} noValidate>
-        {!editing && (
-          <div className="field">
-            <label htmlFor="materia">Materia</label>
-            <input id="materia" type="text" maxLength={80} placeholder="Per esempio: Geografia" value={subject} onChange={(event) => { setSubject(event.target.value); setMessage(''); }} />
-            <div className="row">
-              {subjectNames.map((name) => (
-                <button key={name} type="button" className="utility-button" onClick={() => { setSubject(name); setMessage(''); }}>{name}</button>
-              ))}
-            </div>
-          </div>
-        )}
         <div className="field">
           <label htmlFor="domanda">Domanda</label>
           <textarea id="domanda" rows="2" placeholder="Scrivi la domanda" value={form.text} onChange={(event) => change({ text: event.target.value })} />

@@ -12,9 +12,17 @@ npm install
 npm start
 ```
 
-## Domande
+## Materie, capitoli e domande
 
-Ogni file in `src/data` è una materia: il nome del file è il nome mostrato nell'app.
+Le cartelle in `src/data` sono le materie, i file al loro interno i capitoli.
+Nomi di cartella e di file sono quelli mostrati nell'app.
+
+```text
+src/data/
+  Farmacologia/
+    Membrane.json
+    Appunti.json
+```
 
 ```json
 [
@@ -32,12 +40,28 @@ e restano escluse dai quiz.
 
 ## Aggiungere o modificare le domande
 
-1. Nell'app, aggiungi o modifica le domande. Le modifiche restano **solo nel browser**.
-2. In "Domande", scegli la materia e premi **Esporta**.
-3. Metti il file in `src/data`, sostituendo quello con lo stesso nome.
+1. Nell'app crea la materia e il capitolo, poi aggiungi le domande dalla scheda del capitolo.
+   Le modifiche restano **solo nel browser**, comprese materie e capitoli ancora vuoti.
+2. In "Domande", scegli materia e capitolo e premi **Esporta**.
+3. Metti il file in `src/data/<Materia>`, sostituendo quello con lo stesso nome.
 4. Fai commit e push, poi pubblica di nuovo l'app.
 
+### Tutte le modifiche insieme
+
+**Esporta modifiche** scarica uno ZIP con i capitoli nuovi e modificati, già nelle loro cartelle.
+Dalla cartella del progetto, con il nome mostrato dall'app:
+
+```bash
+unzip -o ~/Downloads/ripasso-modifiche-AAAAMMGG-OOMMSS.zip -d .
+```
+
+Il comando sostituisce solo i file presenti nello ZIP. Non trascinare le cartelle dal Finder:
+"Sostituisci" cancellerebbe gli altri capitoli. Poi fai commit, push e pubblica di nuovo.
+
+I capitoli eliminati vanno cancellati a mano. Quelli modificati sia nell'app sia nel repository
+non entrano nello ZIP: controllali ed esportali uno alla volta.
+
 Quando il file pubblicato coincide con le modifiche locali, l'avviso "da esportare" sparisce.
-Per eliminare una materia ovunque, cancella il suo file da `src/data`.
+Per eliminare un capitolo ovunque, cancella il suo file.
 
 I punteggi restano nel browser e non vengono esportati.

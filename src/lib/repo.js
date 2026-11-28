@@ -1,13 +1,17 @@
-// Ogni file .json in src/data è una materia: il nome del file è il nome mostrato.
-// Per aggiungerne una basta copiare qui il file esportato dall'app.
-const files = require.context('../data', false, /\.json$/);
+import { chapterId } from './chapters';
 
-const repoSubjects = files.keys().map((key) => {
+// Le cartelle di src/data sono le materie, i file .json al loro interno i
+// capitoli. Per aggiungerne uno basta copiare lì il file esportato dall'app.
+const files = require.context('../data', true, /\.json$/);
+
+const repoChapters = files.keys().map((key) => {
+  const parts = key.replace(/^\.\//, '').replace(/\.json$/, '').normalize('NFC').split('/');
+  const chapter = parts.pop();
   const content = files(key);
   return {
-    name: key.replace(/^\.\//, '').replace(/\.json$/, '').normalize('NFC'),
+    id: chapterId(parts.join(' - ') || 'Altro', chapter),
     questions: Array.isArray(content) ? content : [],
   };
 });
 
-export default repoSubjects;
+export default repoChapters;

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import './App.css';
 import Header from './components/Header';
-import Subjects from './components/Subjects';
+import Home from './components/Home';
 import Setup from './components/Setup';
 import Quiz from './components/Quiz';
 import Result from './components/Result';
@@ -9,29 +9,40 @@ import Questions from './components/Questions';
 import Scores from './components/Scores';
 import QuestionDialog from './components/QuestionDialog';
 import ExportDialog from './components/ExportDialog';
+import ExportChangesDialog from './components/ExportChangesDialog';
+import { pendingChanges } from './lib/changes';
+import useMobile from './lib/useMobile';
 import { STORAGE_KEY, loadData, saveData } from './lib/storage';
-import { discardChanges, removeSubject, resolveSubjects, saveQuestions } from './lib/subjects';
-import { drawQuiz, validQuestions } from './lib/questions';
+import { chapterId, discardChanges, removeChapter, resolveChapters, saveQuestions, subjectNames } from './lib/chapters';
+import { drawQuiz, nameProblem, validQuestions } from './lib/questions';
+
+const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 
 function App({ repo }) {
   const [initial] = useState(loadData);
   const [data, setData] = useState(initial.data);
   const [saveFailed, setSaveFailed] = useState(false);
-  const [view, setView] = useState('subjects');
-  const [setup, setSetup] = useState({ subject: '', count: null });
+  const [view, setView] = useState('home');
+  const [search, setSearch] = useState({ subject: '', chapter: '' });
+  const [selectedSubject, setSelectedSubject] = useState('');
+  const [setup, setSetup] = useState({ chapter: '', count: null });
   const [quiz, setQuiz] = useState(null);
-  const [listSubject, setListSubject] = useState('');
+  const [listChapter, setListChapter] = useState('');
   const [dialog, setDialog] = useState(null);
+  const mobile = useMobile();
 
-  const resolved = useMemo(() => resolveSubjects(repo, data.overrides), [repo, data.overrides]);
-  const { subjects } = resolved;
-  const find = (name) => subjects.find((subject) => subject.name === name);
-  // I punteggi di materie non più presenti non vengono mostrati.
-  const attempts = data.attempts.filter((attempt) => find(attempt.subject));
+  const resolved = useMemo(() => resolveChapters(repo, data.overrides), [repo, data.overrides]);
+  const { chapters } = resolved;
+  const find = (id) => chapters.find((item) => item.id === id);
+  const subjects = subjectNames(chapters, data.subjects);
+  const changes = pendingChanges(chapters, resolved.overrides, data.subjects);
+  const openChanges = () => setDialog({ type: 'changes' });
+  // I punteggi di capitoli non più presenti non vengono mostrati.
+  const attempts = data.attempts.filter((attempt) => find(attempt.chapter));
 
   useEffect(() => {
-    setSaveFailed(!saveData({ overrides: resolved.overrides, attempts: data.attempts }));
-  }, [resolved.overrides, data.attempts]);
+    setSaveFailed(!saveData({ overrides: resolved.overrides, attempts: data.attempts, subjects: data.subjects }));
+  }, [resolved.overrides, data.attempts, data.subjects]);
 
   // Se l'app è aperta in due schede, ognuna riprende i dati salvati dall'altra.
   useEffect(() => {
@@ -51,19 +62,19 @@ function App({ repo }) {
     document.documentElement.scrollTop = 0;
   }, [view]);
 
-  const openSetup = (name, count = null) => {
-    setSetup({ subject: name, count });
+  const openSetup = (id, count = null) => {
+    setSetup({ chapter: id, count });
     setView('setup');
   };
 
-  const startQuiz = (name, count) => {
-    const subject = find(name);
-    const items = subject ? drawQuiz(subject.questions, count) : [];
+  const startQuiz = (id, count) => {
+    const chapter = find(id);
+    const items = chapter ? drawQuiz(chapter.questions, count) : [];
     if (!items.length) {
-      setView('subjects');
+      setView('home');
       return;
     }
-    setQuiz({ subject: name, items, index: 0, picked: null, answers: [] });
+    setQuiz({ chapter: id, items, index: 0, picked: null, answers: [] });
     setView('quiz');
   };
 
@@ -75,10 +86,11 @@ function App({ repo }) {
     const answers = [...quiz.answers, quiz.picked];
     if (answers.length < quiz.items.length) {
       setQuiz({ ...quiz, answers, index: quiz.index + 1, picked: null });
+      document.documentElement.scrollTop = 0;
       return;
     }
     const attempt = {
-      subject: quiz.subject,
+      chapter: quiz.chapter,
       date: new Date().toISOString(),
       correct: answers.filter((answer, i) => answer === quiz.items[i].correctAnswer).length,
       total: quiz.items.length,
@@ -88,54 +100,83 @@ function App({ repo }) {
     setView('result');
   };
 
-  const store = (name, questions) => {
-    setData((current) => ({ ...current, overrides: saveQuestions(current.overrides, repo, name, questions) }));
+  const store = (id, questions) => {
+    setData((current) => ({ ...current, overrides: saveQuestions(current.overrides, repo, id, questions) }));
   };
 
-  const saveQuestion = (typedName, question) => {
+  const saveQuestion = (question) => {
+    const chapter = find(dialog.chapter);
+    if (!chapter) return 0;
     if (dialog.index !== undefined) {
-      const subject = find(dialog.subject);
-      if (subject) {
-        store(subject.name, subject.questions.map((item, i) => (i === dialog.index ? question : item)));
-      }
+      store(chapter.id, chapter.questions.map((item, i) => (i === dialog.index ? question : item)));
       setDialog(null);
-      return null;
+      return chapter.questions.length;
     }
-    const existing = subjects.find((item) => item.name.toLowerCase() === typedName.toLowerCase());
-    const name = existing ? existing.name : typedName.normalize('NFC');
-    const questions = [...(existing ? existing.questions : []), question];
-    store(name, questions);
-    setListSubject(name);
-    return { name, count: questions.length };
+    store(chapter.id, [...chapter.questions, question]);
+    return chapter.questions.length + 1;
   };
 
-  const removeQuestion = (name, index) => {
-    store(name, find(name).questions.filter((_, i) => i !== index));
+  const selectSubject = (name) => {
+    setSelectedSubject(name);
+    setSearch((current) => ({ ...current, chapter: '' }));
   };
 
-  const remove = (name) => {
+  // Le due funzioni restituiscono il motivo del rifiuto, oppure null.
+  const createSubject = (typed) => {
+    const problem = nameProblem(typed, 'Scrivi il nome della materia.');
+    if (problem) return problem;
+    const name = typed.trim().normalize('NFC');
+    if (subjects.some((item) => sameName(item, name))) return 'Questa materia esiste già.';
+    setData((current) => ({ ...current, subjects: [...current.subjects, name] }));
+    setSelectedSubject(name);
+    setSearch({ subject: '', chapter: '' });
+    return null;
+  };
+
+  const createChapter = (subject, typed) => {
+    const problem = nameProblem(typed, 'Scrivi il nome del capitolo.');
+    if (problem) return problem;
+    const name = typed.trim().normalize('NFC');
+    if (chapters.some((item) => item.subject === subject && sameName(item.chapter, name))) {
+      return 'Questo capitolo esiste già.';
+    }
+    store(chapterId(subject, name), []);
+    selectSubject(subject);
+    return null;
+  };
+
+  const removeSubject = (name) => {
+    setData((current) => ({ ...current, subjects: current.subjects.filter((item) => item !== name) }));
+  };
+
+  const removeQuestion = (id, index) => {
+    store(id, find(id).questions.filter((_, i) => i !== index));
+  };
+
+  const remove = (id) => {
     setData((current) => ({
-      overrides: removeSubject(current.overrides, repo, name),
-      attempts: current.attempts.filter((attempt) => attempt.subject !== name),
+      ...current,
+      overrides: removeChapter(current.overrides, repo, id),
+      attempts: current.attempts.filter((attempt) => attempt.chapter !== id),
     }));
   };
 
-  const discard = (name) => {
-    setData((current) => ({ ...current, overrides: discardChanges(current.overrides, name) }));
+  const discard = (id) => {
+    setData((current) => ({ ...current, overrides: discardChanges(current.overrides, id) }));
   };
 
-  const openAdd = (name = '') => setDialog({ type: 'question', subject: name });
+  const openAdd = (id) => setDialog({ type: 'question', chapter: id });
 
   let screen = view;
-  if (screen === 'setup' && !(find(setup.subject) && validQuestions(find(setup.subject).questions).length)) {
-    screen = 'subjects';
+  if (screen === 'setup' && !(find(setup.chapter) && validQuestions(find(setup.chapter).questions).length)) {
+    screen = 'home';
   }
 
-  const edited = dialog && dialog.index !== undefined ? find(dialog.subject)?.questions[dialog.index] : undefined;
+  const edited = dialog && dialog.index !== undefined ? find(dialog.chapter)?.questions[dialog.index] : undefined;
 
   return (
-    <div className="app">
-      <Header view={screen} onNavigate={setView} onAdd={() => openAdd(screen === 'questions' ? (find(listSubject) || subjects[0])?.name : '')} />
+    <div className={`app app--${screen}`}>
+      <Header view={screen} mobile={mobile} changeCount={changes.count} onExport={openChanges} onNavigate={setView} />
       <main className="main">
         {initial.error && <div className="banner banner--error" role="alert">{initial.error}</div>}
         {saveFailed && (
@@ -143,60 +184,76 @@ function App({ repo }) {
             Il browser non permette di salvare: esporta le domande prima di chiudere la pagina.
           </div>
         )}
-        {screen === 'subjects' && (
-          <Subjects
+        {screen === 'home' && (
+          <Home
             subjects={subjects}
+            chapters={chapters}
             attempts={attempts}
+            mobile={mobile}
+            search={search}
+            onSearch={setSearch}
+            selected={selectedSubject}
+            onSelect={selectSubject}
+            onCreateSubject={createSubject}
+            onCreateChapter={createChapter}
+            onRemoveSubject={removeSubject}
             onStart={openSetup}
-            onAdd={openAdd}
-            onList={(name) => { setListSubject(name); setView('questions'); }}
+            onAddQuestion={openAdd}
+            changeCount={changes.count}
+            onExport={openChanges}
+            onList={(id) => { setListChapter(id); setView('questions'); }}
             onRemove={remove}
           />
         )}
         {screen === 'setup' && (
           <Setup
-            name={setup.subject}
-            total={validQuestions(find(setup.subject).questions).length}
+            subject={find(setup.chapter).subject}
+            chapter={find(setup.chapter).chapter}
+            total={validQuestions(find(setup.chapter).questions).length}
             initialCount={setup.count}
-            onStart={(count) => startQuiz(setup.subject, count)}
-            onCancel={() => setView('subjects')}
+            onStart={(count) => startQuiz(setup.chapter, count)}
+            onCancel={() => setView('home')}
           />
         )}
-        {screen === 'quiz' && <Quiz quiz={quiz} onPick={pick} onNext={next} onExit={() => setView('subjects')} />}
+        {screen === 'quiz' && <Quiz quiz={quiz} mobile={mobile} onPick={pick} onNext={next} onExit={() => setView('home')} />}
         {screen === 'result' && (
           <Result
             quiz={quiz}
-            onRetry={() => startQuiz(quiz.subject, quiz.items.length)}
-            onChangeCount={() => openSetup(quiz.subject, quiz.items.length)}
-            onSubjects={() => setView('subjects')}
+            onRetry={() => startQuiz(quiz.chapter, quiz.items.length)}
+            onChangeCount={() => openSetup(quiz.chapter, quiz.items.length)}
+            onHome={() => setView('home')}
             onScores={() => setView('scores')}
           />
         )}
         {screen === 'questions' && (
           <Questions
-            subjects={subjects}
-            selected={listSubject}
-            onSelect={setListSubject}
+            chapters={chapters}
+            selected={listChapter}
+            mobile={mobile}
+            onSelect={setListChapter}
             onAdd={openAdd}
-            onEdit={(name, index) => setDialog({ type: 'question', subject: name, index })}
+            onEdit={(id, index) => setDialog({ type: 'question', chapter: id, index })}
             onRemove={removeQuestion}
-            onExport={(name) => setDialog({ type: 'export', subject: name })}
+            onRemoveChapter={remove}
+            onExport={(id) => setDialog({ type: 'export', chapter: id })}
             onDiscard={discard}
           />
         )}
-        {screen === 'scores' && <Scores attempts={attempts} />}
+        {screen === 'scores' && <Scores attempts={attempts} mobile={mobile} />}
       </main>
-      {dialog?.type === 'question' && (dialog.index === undefined || edited !== undefined) && (
+      {dialog?.type === 'question' && find(dialog.chapter) && (dialog.index === undefined || edited !== undefined) && (
         <QuestionDialog
+          chapter={find(dialog.chapter)}
           question={edited}
-          initialSubject={dialog.subject || ''}
-          subjectNames={subjects.map((subject) => subject.name)}
           onSave={saveQuestion}
           onClose={() => setDialog(null)}
         />
       )}
-      {dialog?.type === 'export' && find(dialog.subject) && (
-        <ExportDialog subject={find(dialog.subject)} onClose={() => setDialog(null)} />
+      {dialog?.type === 'changes' && (
+        <ExportChangesDialog changes={changes} mobile={mobile} onClose={() => setDialog(null)} />
+      )}
+      {dialog?.type === 'export' && find(dialog.chapter) && (
+        <ExportDialog chapter={find(dialog.chapter)} onClose={() => setDialog(null)} />
       )}
     </div>
   );

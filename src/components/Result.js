@@ -1,14 +1,15 @@
 import { percent } from '../lib/questions';
+import { splitId } from '../lib/chapters';
 
-function Result({ quiz, onRetry, onChangeCount, onSubjects, onScores }) {
-  const { subject, items, answers } = quiz;
+function Result({ quiz, onRetry, onChangeCount, onHome, onScores }) {
+  const { chapter, items, answers } = quiz;
   const correct = answers.filter((answer, i) => answer === items[i].correctAnswer).length;
 
   return (
     <div className="narrow">
       <div className="result">
         <div className="result__panel">
-          <h1 className="subtitle">Quiz di {subject} completato</h1>
+          <h1 className="subtitle">Quiz di {splitId(chapter).chapter} completato</h1>
           <span className="result__score">{percent(correct, items.length)}%</span>
           <span className="muted">Risposte corrette: {correct} su {items.length}</span>
         </div>
@@ -18,7 +19,7 @@ function Result({ quiz, onRetry, onChangeCount, onSubjects, onScores }) {
         <button type="button" className="button button--outline" onClick={onChangeCount}>Cambia numero di domande</button>
       </div>
       <div className="row row--center">
-        <button type="button" className="link" onClick={onSubjects}>Cambia materia</button>
+        <button type="button" className="link" onClick={onHome}>Cambia capitolo</button>
         <button type="button" className="link" onClick={onScores}>Vedi i punteggi</button>
       </div>
       <ul className="list">
