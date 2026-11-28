@@ -113,6 +113,7 @@ function SearchField({ label, value, onChange }) {
 function Home({
   subjects, chapters, attempts, mobile, search, onSearch, selected, onSelect,
   onCreateSubject, onCreateChapter, onRemoveSubject, onStart, onAddQuestion, onList, onRemove,
+  changeCount, onExport,
 }) {
   // `null`, { type: 'subject' } oppure { type: 'chapter', subject }.
   const [creating, setCreating] = useState(null);
@@ -193,7 +194,12 @@ function Home({
     return (
       <>
         <h1 className="visually-hidden">Cosa ripassi oggi?</h1>
-        <button type="button" className="button button--outline button--small" onClick={openSubject}>+ Nuova materia</button>
+        <div className="mobile-actions">
+          <button type="button" className="button button--outline button--small" onClick={openSubject}>+ Nuova materia</button>
+          {changeCount > 0 && (
+            <button type="button" className="button button--small" onClick={onExport}>Esporta ({changeCount})</button>
+          )}
+        </div>
         {subjectForm}
         {subjects.length === 0 ? noSubjects : (
           <div className="search">

@@ -46,6 +46,21 @@ e restano escluse dai quiz.
 3. Metti il file in `src/data/<Materia>`, sostituendo quello con lo stesso nome.
 4. Fai commit e push, poi pubblica di nuovo l'app.
 
+### Tutte le modifiche insieme
+
+**Esporta modifiche** scarica uno ZIP con i capitoli nuovi e modificati, già nelle loro cartelle.
+Dalla cartella del progetto, con il nome mostrato dall'app:
+
+```bash
+unzip -o ~/Downloads/ripasso-modifiche-AAAAMMGG-OOMMSS.zip -d .
+```
+
+Il comando sostituisce solo i file presenti nello ZIP. Non trascinare le cartelle dal Finder:
+"Sostituisci" cancellerebbe gli altri capitoli. Poi fai commit, push e pubblica di nuovo.
+
+I capitoli eliminati vanno cancellati a mano. Quelli modificati sia nell'app sia nel repository
+non entrano nello ZIP: controllali ed esportali uno alla volta.
+
 Quando il file pubblicato coincide con le modifiche locali, l'avviso "da esportare" sparisce.
 Per eliminare un capitolo ovunque, cancella il suo file.
 

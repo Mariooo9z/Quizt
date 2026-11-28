@@ -1,9 +1,12 @@
 import { act } from 'react';
 import ReactDOM from 'react-dom/client';
+import { TextEncoder } from 'util';
 import App from './App';
 import { BACKUP_KEY, OLD_STORAGE_KEY, STORAGE_KEY } from './lib/storage';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+// jsdom non fornisce TextEncoder, i browser sì.
+global.TextEncoder = TextEncoder;
 
 const repo = [
   {
@@ -285,6 +288,48 @@ test('su telefono un capitolo si elimina dalla sezione Domande', () => {
   click('Elimina capitolo');
   click('Sì, elimina');
   expect(stored().overrides['Anatomia/Ossa'].deleted).toBe(true);
+});
+
+const findButton = (start) => buttons().find((item) => item.textContent.startsWith(start));
+
+const addChapter = (opener = '+ Nuovo capitolo') => {
+  createSubject('Chimica');
+  click(opener);
+  type('input[aria-label="Nome del nuovo capitolo"]', 'Legami');
+  click('Crea capitolo');
+};
+
+test('le modifiche si esportano tutte insieme in uno ZIP', () => {
+  expect(findButton('Esporta modifiche')).toBeUndefined();
+  addChapter();
+  createSubject('Vuota');
+  choose('Farmacologia');
+  click('Opzioni per Storia');
+  click('Elimina');
+  click('Sì, elimina');
+
+  click('Esporta modifiche (2)');
+  expect(text()).toContain('src/data/Chimica/Legami.json');
+  expect(text()).toContain('src/data/Farmacologia/Storia.json');
+  expect(text()).toContain('Non incluse perché senza capitoli: Vuota');
+  expect(container.querySelector('.command').textContent).toMatch(/^unzip -o ~\/Downloads\/ripasso-modifiche-\d{8}-\d{6}\.zip -d \.$/);
+
+  const create = jest.fn(() => 'blob:prova');
+  URL.createObjectURL = create;
+  URL.revokeObjectURL = jest.fn();
+  const open = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  click('Scarica ZIP');
+  expect(create.mock.calls[0][0].type).toBe('application/zip');
+  expect(open).toHaveBeenCalled();
+  open.mockRestore();
+});
+
+test('su telefono il pulsante di esportazione sta nella schermata Materie', () => {
+  asPhone();
+  expect(findButton('Esporta (')).toBeUndefined();
+  addChapter('Nuovo capitolo in Chimica');
+  click('Esporta (1)');
+  expect(text()).toContain('Chimica / Legami');
 });
 
 test('i dati salvati prima delle materie vengono recuperati', () => {

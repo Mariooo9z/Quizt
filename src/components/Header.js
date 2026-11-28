@@ -24,8 +24,9 @@ function Logo() {
   );
 }
 
-function Header({ view, mobile, onNavigate }) {
-  const active = SECTIONS.some((section) => section.id === view) ? view : 'home';
+function Header({ view, mobile, changeCount, onExport, onNavigate }) {
+  const inSection = SECTIONS.some((section) => section.id === view);
+  const active = inSection ? view : 'home';
 
   const link = (section, className) => (
     <button
@@ -63,6 +64,12 @@ function Header({ view, mobile, onNavigate }) {
         <nav className="nav" aria-label="Sezioni">
           {SECTIONS.map((section) => link(section, 'nav__item'))}
         </nav>
+        {/* Vale per tutte le materie, quindi sta nell'intestazione. */}
+        {inSection && changeCount > 0 && (
+          <button type="button" className="button button--outline button--small" onClick={onExport}>
+            Esporta modifiche ({changeCount})
+          </button>
+        )}
       </div>
     </header>
   );

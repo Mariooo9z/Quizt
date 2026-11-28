@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Modal from './Modal';
 import { exportContent, exportFileName } from '../lib/questions';
+import { downloadFile } from '../lib/download';
 
 function ExportDialog({ chapter, onClose }) {
   const [message, setMessage] = useState('');
@@ -17,14 +18,7 @@ function ExportDialog({ chapter, onClose }) {
   };
 
   const download = () => {
-    const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadFile(content, fileName, 'application/json');
     setMessage(`Download di ${fileName} avviato.`);
   };
 

@@ -9,6 +9,8 @@ import Questions from './components/Questions';
 import Scores from './components/Scores';
 import QuestionDialog from './components/QuestionDialog';
 import ExportDialog from './components/ExportDialog';
+import ExportChangesDialog from './components/ExportChangesDialog';
+import { pendingChanges } from './lib/changes';
 import useMobile from './lib/useMobile';
 import { STORAGE_KEY, loadData, saveData } from './lib/storage';
 import { chapterId, discardChanges, removeChapter, resolveChapters, saveQuestions, subjectNames } from './lib/chapters';
@@ -33,6 +35,8 @@ function App({ repo }) {
   const { chapters } = resolved;
   const find = (id) => chapters.find((item) => item.id === id);
   const subjects = subjectNames(chapters, data.subjects);
+  const changes = pendingChanges(chapters, resolved.overrides, data.subjects);
+  const openChanges = () => setDialog({ type: 'changes' });
   // I punteggi di capitoli non più presenti non vengono mostrati.
   const attempts = data.attempts.filter((attempt) => find(attempt.chapter));
 
@@ -172,7 +176,7 @@ function App({ repo }) {
 
   return (
     <div className={`app app--${screen}`}>
-      <Header view={screen} mobile={mobile} onNavigate={setView} />
+      <Header view={screen} mobile={mobile} changeCount={changes.count} onExport={openChanges} onNavigate={setView} />
       <main className="main">
         {initial.error && <div className="banner banner--error" role="alert">{initial.error}</div>}
         {saveFailed && (
@@ -195,6 +199,8 @@ function App({ repo }) {
             onRemoveSubject={removeSubject}
             onStart={openSetup}
             onAddQuestion={openAdd}
+            changeCount={changes.count}
+            onExport={openChanges}
             onList={(id) => { setListChapter(id); setView('questions'); }}
             onRemove={remove}
           />
@@ -242,6 +248,9 @@ function App({ repo }) {
           onSave={saveQuestion}
           onClose={() => setDialog(null)}
         />
+      )}
+      {dialog?.type === 'changes' && (
+        <ExportChangesDialog changes={changes} mobile={mobile} onClose={() => setDialog(null)} />
       )}
       {dialog?.type === 'export' && find(dialog.chapter) && (
         <ExportDialog chapter={find(dialog.chapter)} onClose={() => setDialog(null)} />
