@@ -1,18 +1,30 @@
-import React from 'react';
 
-const Question = ({ question, options, selectedAnswer, correctAnswer, onAnswerSelect }) => {
+import React from "react";
+
+const Question = ({
+  question,
+  options,
+  selectedAnswer,
+  correctAnswer,
+  onAnswerSelect
+}) => {
   return (
     <div>
-      <p className='quizP2'>{question}</p>
+      <p className="quizP2">{question}</p>
+
       <div>
         {options.map((option, index) => {
-          // Determina il colore di sfondo per ogni opzione
           let backgroundColor = '';
-          if (selectedAnswer) {
+
+          // Se l'utente ha risposto
+          if (selectedAnswer !== null) {
+            // Evidenzia la risposta corretta in verde
             if (option === correctAnswer) {
-              backgroundColor = 'green'; // Risposta corretta
-            } else if (option === selectedAnswer) {
-              backgroundColor = 'red'; // Risposta sbagliata
+              backgroundColor = 'green';
+            }
+            // Evidenzia la risposta sbagliata in rosso
+            else if (option === selectedAnswer) {
+              backgroundColor = 'red';
             }
           }
 
@@ -20,8 +32,12 @@ const Question = ({ question, options, selectedAnswer, correctAnswer, onAnswerSe
             <button
               key={index}
               onClick={() => onAnswerSelect(option)}
-              disabled={selectedAnswer !== null}  // Disabilita il pulsante dopo che è stata selezionata una risposta
-              style={{ backgroundColor }}
+              disabled={selectedAnswer !== null}
+              style={{
+                backgroundColor,
+                color: backgroundColor ? 'white' : '',
+                cursor: selectedAnswer !== null ? 'not-allowed' : 'pointer'
+              }}
             >
               {option}
             </button>

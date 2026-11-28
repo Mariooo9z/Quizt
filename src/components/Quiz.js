@@ -1,11 +1,15 @@
 
 import React, { useState, useEffect } from 'react';
-import domandeAcidiNucleici from './domandeAcidiNucleici';  
-import domandeFlussoDiInformazioni from './domandeFlussoDiInformazioni'; 
-import domandeMacromolecole from './domandeMacromolecole';  
-import domandetrasportoMembrane from './domandeTrasportoMembrane'; 
-import domandeMembrane from './domandeMembrane'; 
-import domandeOrganismiViventi from './domandeOrganismiViventi'; 
+
+import domandeAcidiNucleici from './domandeAcidiNucleici';
+import domandeFlussoDiInformazioni from './domandeFlussoDiInformazioni';
+import domandeMacromolecole from './domandeMacromolecole';
+import domandetrasportoMembrane from './domandeTrasportoMembrane';
+import domandeMembrane from './domandeMembrane';
+import domandeOrganismiViventi from './domandeOrganismiViventi';
+import domandeFisioApp from './domandeappuntiFisio';
+import domandeLibro from './domandeLibroFisio';
+
 import Question from './Question';
 
 const Quiz = ({ selectedQuestions, resetQuiz }) => {
@@ -17,21 +21,48 @@ const Quiz = ({ selectedQuestions, resetQuiz }) => {
   const [shuffledOptions, setShuffledOptions] = useState([]);
   const [quizFinished, setQuizFinished] = useState(false);
 
-  // Funzione per mescolare un array (utile per mescolare le risposte e le domande)
+  // Funzione per mescolare un array senza modificare quello originale
   const shuffleArray = (array) => {
-    return array.sort(() => Math.random() - 0.5);
+    const shuffled = [...array];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled;
   };
 
   // Funzione per caricare le domande in base alla selezione dell'utente
   const loadQuizQuestions = () => {
-    const selectedAcidiNucleici = shuffleArray(domandeAcidiNucleici).slice(0, selectedQuestions.acidiNucleici);
-    const selectedFlussoDiInformazioni = shuffleArray(domandeFlussoDiInformazioni).slice(0, selectedQuestions.flussoDiInformazioni);
-    const selectedMacromolecole = shuffleArray(domandeMacromolecole).slice(0, selectedQuestions.macromolecole);
-    const selectedtrasportoMembrane = shuffleArray(domandetrasportoMembrane).slice(0, selectedQuestions.trasportoMembrane);
-    const selectedMembrane = shuffleArray(domandeMembrane).slice(0, selectedQuestions.membrane);
-    const selectedOrganismiViventi = shuffleArray(domandeOrganismiViventi).slice(0, selectedQuestions.organismiViventi);
+    const selectedAcidiNucleici = shuffleArray(domandeAcidiNucleici)
+      .slice(0, selectedQuestions.acidiNucleici || 0);
 
-    // Combina tutte le domande
+    const selectedFlussoDiInformazioni = shuffleArray(domandeFlussoDiInformazioni)
+      .slice(0, selectedQuestions.flussoDiInformazioni || 0);
+
+    const selectedMacromolecole = shuffleArray(domandeMacromolecole)
+      .slice(0, selectedQuestions.macromolecole || 0);
+
+    const selectedtrasportoMembrane = shuffleArray(domandetrasportoMembrane)
+      .slice(0, selectedQuestions.trasportoMembrane || 0);
+
+    const selectedMembrane = shuffleArray(domandeMembrane)
+      .slice(0, selectedQuestions.membrane || 0);
+
+    const selectedOrganismiViventi = shuffleArray(domandeOrganismiViventi)
+      .slice(0, selectedQuestions.organismiViventi || 0);
+
+    // Selezione delle domande FisioApp
+    const selecteddomandeFisioApp = shuffleArray(domandeFisioApp)
+      .slice(0, selectedQuestions.domandeFisioApp || 0);
+
+    // Selezione delle domande del libro
+   const selectedDomandeLibro = shuffleArray(domandeLibro.flat())
+  .slice(0, selectedQuestions.domandeLibro || 0);
+
+    // Combina tutte le domande selezionate
     const allQuestions = [
       ...selectedAcidiNucleici,
       ...selectedFlussoDiInformazioni,
@@ -39,75 +70,100 @@ const Quiz = ({ selectedQuestions, resetQuiz }) => {
       ...selectedtrasportoMembrane,
       ...selectedMembrane,
       ...selectedOrganismiViventi,
+      ...selecteddomandeFisioApp,
+      ...selectedDomandeLibro,
     ];
 
-    // Mescola tutte le domande combinate
+    // Mescola tutte le domande
     const shuffledQuestions = shuffleArray(allQuestions);
 
-    setQuizQuestions(shuffledQuestions); // Imposta le domande mescolate nello stato
+    setQuizQuestions(shuffledQuestions);
   };
 
+  // Carica le domande quando cambia la selezione
   useEffect(() => {
-    loadQuizQuestions(); // Carica le domande al montaggio del componente
-  }, [selectedQuestions]); // Ricare le domande ogni volta che cambiano le selezioni
+    loadQuizQuestions();
+  }, [selectedQuestions]);
 
-  // Funzione per caricare una nuova domanda
+  // Carica le opzioni della domanda corrente
   const loadNewQuestion = () => {
-    const currentQuestion = quizQuestions[currentQuestionIndex];
-    setShuffledOptions(shuffleArray([...currentQuestion.options])); // Mescola le opzioni di risposta
-    setSelectedAnswer(null); // Resetta la risposta selezionata
+    if (quizQuestions.length > 0 && currentQuestionIndex < quizQuestions.length) {
+      const currentQuestion = quizQuestions[currentQuestionIndex];
+
+      setShuffledOptions(shuffleArray([...currentQuestion.options]));
+      setSelectedAnswer(null);
+    }
   };
 
+  // Carica le opzioni quando le domande vengono aggiornate
   useEffect(() => {
     if (quizQuestions.length > 0) {
-      loadNewQuestion(); // Carica la prima domanda
+      loadNewQuestion();
     }
   }, [quizQuestions]);
 
+  // Carica le opzioni quando cambia l'indice della domanda
   useEffect(() => {
-    if (currentQuestionIndex < quizQuestions.length) {
-      loadNewQuestion(); // Carica una nuova domanda ogni volta che l'indice cambia
+    if (quizQuestions.length > 0 && currentQuestionIndex < quizQuestions.length) {
+      loadNewQuestion();
     }
-  }, [currentQuestionIndex, quizQuestions]);
+  }, [currentQuestionIndex]);
 
-  // Funzione per gestire la selezione della risposta
+  // Gestisce la risposta dell'utente
   const handleAnswer = (answer) => {
+    if (selectedAnswer !== null) return;
+
     setSelectedAnswer(answer);
 
     const currentQuestion = quizQuestions[currentQuestionIndex];
+
     if (answer === currentQuestion.correctAnswer) {
-      setScore(score + 1);
+      setScore(prevScore => prevScore + 1);
     } else {
-      setIncorrectAnswers(incorrectAnswers + 1);
+      setIncorrectAnswers(prevIncorrect => prevIncorrect + 1);
     }
 
-    // Passa alla prossima domanda
+    // Passa alla domanda successiva dopo 1 secondo
     setTimeout(() => {
       if (currentQuestionIndex < quizQuestions.length - 1) {
-        setCurrentQuestionIndex(currentQuestionIndex + 1);
+        setCurrentQuestionIndex(prevIndex => prevIndex + 1);
       } else {
-        setQuizFinished(true);  // Imposta il quiz come finito
+        setQuizFinished(true);
       }
     }, 1000);
   };
 
-  // Funzione per ripetere il quiz
+  // Ripete il quiz
   const restartQuiz = () => {
     setQuizFinished(false);
     setScore(0);
     setIncorrectAnswers(0);
     setCurrentQuestionIndex(0);
-    loadQuizQuestions(); // Ricarica le domande
+    setSelectedAnswer(null);
+
+    loadQuizQuestions();
   };
 
   return (
     <div>
       {quizFinished ? (
         <div>
-          <p>Quiz finito! Hai ottenuto <b>{score}</b> risposte corrette su <b>{quizQuestions.length}</b>.</p>
-          <p className='quizP2'>Risposte sbagliate: {incorrectAnswers}</p>
-          <button onClick={restartQuiz}>Ripeti il quiz</button>
-          <button onClick={resetQuiz}>Cambia numero di domande</button> {/* Pulsante per resettare */}
+          <p>
+            Quiz finito! Hai ottenuto <b>{score}</b> risposte corrette su{' '}
+            <b>{quizQuestions.length}</b>.
+          </p>
+
+          <p className="quizP2">
+            Risposte sbagliate: {incorrectAnswers}
+          </p>
+
+          <button onClick={restartQuiz}>
+            Ripeti il quiz
+          </button>
+
+          <button onClick={resetQuiz}>
+            Cambia numero di domande
+          </button>
         </div>
       ) : (
         <div>
@@ -115,7 +171,10 @@ const Quiz = ({ selectedQuestions, resetQuiz }) => {
             <p>Caricamento quiz...</p>
           ) : (
             <div>
-              <p className='quizP1'>Domanda {currentQuestionIndex + 1} su {quizQuestions.length}</p>
+              <p className="quizP1">
+                Domanda {currentQuestionIndex + 1} su {quizQuestions.length}
+              </p>
+
               <Question
                 question={quizQuestions[currentQuestionIndex].question}
                 options={shuffledOptions}
