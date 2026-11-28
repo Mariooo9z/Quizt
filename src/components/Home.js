@@ -113,7 +113,7 @@ function SearchField({ label, value, onChange }) {
 function Home({
   subjects, chapters, attempts, mobile, search, onSearch, selected, onSelect,
   onCreateSubject, onCreateChapter, onRemoveSubject, onStart, onAddQuestion, onList, onRemove,
-  changeCount, onExport,
+  changeCount, onExport, onMixed,
 }) {
   // `null`, { type: 'subject' } oppure { type: 'chapter', subject }.
   const [creating, setCreating] = useState(null);
@@ -122,9 +122,27 @@ function Home({
   const chaptersOf = (name) => chapters.filter((item) => item.subject === name);
   const found = (name) => chaptersOf(name).filter((item) => matchesSearch(item.chapter, search.chapter));
 
-  const openSubject = () => setCreating({ type: 'subject' });
-  const openChapter = (subject) => setCreating({ type: 'chapter', subject });
+  // Ogni aggiunta azzera le ricerche. La materia in vista resta quella scelta,
+  // anche se era comparsa solo perché trovata dalla ricerca.
+  const resetSearch = (subject) => {
+    if (subject) onSelect(subject);
+    onSearch({ subject: '', chapter: '' });
+  };
+
+  const openSubject = (shown) => {
+    resetSearch(shown);
+    setCreating({ type: 'subject' });
+  };
+  const openChapter = (subject) => {
+    resetSearch(subject);
+    setCreating({ type: 'chapter', subject });
+  };
+  const addQuestion = (item) => {
+    resetSearch(item.subject);
+    onAddQuestion(item.id);
+  };
   const close = () => setCreating(null);
+  const canQuiz = chapters.some((item) => validQuestions(item.questions).length > 0);
 
   // Chiude il modulo solo se il nome è stato accettato.
   const submit = (create) => (name) => {
@@ -161,7 +179,7 @@ function Home({
       item={item}
       last={attempts.find((attempt) => attempt.chapter === item.id)}
       onStart={() => onStart(item.id)}
-      onAddQuestion={() => onAddQuestion(item.id)}
+      onAddQuestion={() => addQuestion(item)}
       onList={() => onList(item.id)}
       onRemove={() => onRemove(item.id)}
     />
@@ -185,7 +203,7 @@ function Home({
   const noSubjects = (
     <div className="empty">
       <span>Non hai ancora materie.</span>
-      <button type="button" className="button" onClick={openSubject}>Crea la prima materia</button>
+      <button type="button" className="button" onClick={() => openSubject()}>Crea la prima materia</button>
     </div>
   );
 
@@ -195,11 +213,14 @@ function Home({
       <>
         <h1 className="visually-hidden">Cosa ripassi oggi?</h1>
         <div className="mobile-actions">
-          <button type="button" className="button button--outline button--small" onClick={openSubject}>+ Nuova materia</button>
+          <button type="button" className="button button--outline button--small" onClick={() => openSubject()}>+ Nuova materia</button>
           {changeCount > 0 && (
             <button type="button" className="button button--small" onClick={onExport}>Esporta ({changeCount})</button>
           )}
         </div>
+        {canQuiz && (
+          <button type="button" className="quiz-entry" onClick={() => onMixed()}>Quiz</button>
+        )}
         {subjectForm}
         {subjects.length === 0 ? noSubjects : (
           <div className="search">
@@ -247,7 +268,7 @@ function Home({
       <aside className="sidebar" aria-label="Materie">
         <div className="row row--between">
           <h2>Materie</h2>
-          <button type="button" className="button button--outline button--small" onClick={openSubject}>+ Nuova materia</button>
+          <button type="button" className="button button--outline button--small" onClick={() => openSubject(current)}>+ Nuova materia</button>
         </div>
         {subjectForm}
         <SearchField label="Cerca materia" value={search.subject} onChange={(value) => onSearch({ ...search, subject: value })} />
@@ -275,7 +296,12 @@ function Home({
                 <h1>{current}</h1>
                 <span className="muted small">Capitoli: {all.length} · domande: {total}</span>
               </div>
-              <button type="button" className="button button--small" onClick={() => openChapter(current)}>+ Nuovo capitolo</button>
+              <div className="row">
+                {canQuiz && (
+                  <button type="button" className="button button--outline button--small" onClick={() => onMixed(current)}>Quiz</button>
+                )}
+                <button type="button" className="button button--small" onClick={() => openChapter(current)}>+ Nuovo capitolo</button>
+              </div>
             </div>
             {chapterForm(current)}
             <SearchField label="Cerca capitolo" value={search.chapter} onChange={(value) => onSearch({ ...search, chapter: value })} />

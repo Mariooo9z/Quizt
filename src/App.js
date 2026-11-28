@@ -10,6 +10,9 @@ import Scores from './components/Scores';
 import QuestionDialog from './components/QuestionDialog';
 import ExportDialog from './components/ExportDialog';
 import ExportChangesDialog from './components/ExportChangesDialog';
+import MixedSetup from './components/MixedSetup';
+import useQuizSelection from './lib/useQuizSelection';
+import { breakdown, drawMixedQuiz } from './lib/mixedQuiz';
 import { pendingChanges } from './lib/changes';
 import useMobile from './lib/useMobile';
 import { STORAGE_KEY, loadData, saveData } from './lib/storage';
@@ -38,7 +41,16 @@ function App({ repo }) {
   const changes = pendingChanges(chapters, resolved.overrides, data.subjects);
   const openChanges = () => setDialog({ type: 'changes' });
   // I punteggi di capitoli non più presenti non vengono mostrati.
-  const attempts = data.attempts.filter((attempt) => find(attempt.chapter));
+  // I quiz su più argomenti (con `parts`) restano nella cronologia.
+  const attempts = data.attempts.filter((attempt) => attempt.parts || find(attempt.chapter));
+  // Capitoli utilizzabili nel quiz su più argomenti.
+  const topics = useMemo(
+    () => chapters
+      .map((item) => ({ ...item, available: validQuestions(item.questions).length }))
+      .filter((item) => item.available > 0),
+    [chapters],
+  );
+  const selection = useQuizSelection(topics);
 
   useEffect(() => {
     setSaveFailed(!saveData({ overrides: resolved.overrides, attempts: data.attempts, subjects: data.subjects }));
@@ -78,6 +90,28 @@ function App({ repo }) {
     setView('quiz');
   };
 
+  const openMixed = (subject) => {
+    if (subject) selection.setOpen(subject, true);
+    selection.search('');
+    setView('mixed');
+  };
+
+  const startMixed = (counts) => {
+    const picked = topics.filter((item) => counts[item.id] !== undefined);
+    // Con un solo capitolo è un normale quiz di capitolo, che ne aggiorna il punteggio.
+    if (picked.length === 1) {
+      startQuiz(picked[0].id, Number(counts[picked[0].id]));
+      return;
+    }
+    const items = drawMixedQuiz(picked, counts);
+    if (!items.length) {
+      setView('home');
+      return;
+    }
+    setQuiz({ counts, order: picked.map((item) => item.id), items, index: 0, picked: null, answers: [] });
+    setView('quiz');
+  };
+
   const pick = (option) => {
     setQuiz((current) => (current.picked === null ? { ...current, picked: option } : current));
   };
@@ -90,7 +124,7 @@ function App({ repo }) {
       return;
     }
     const attempt = {
-      chapter: quiz.chapter,
+      ...(quiz.chapter ? { chapter: quiz.chapter } : { parts: breakdown(quiz.items, answers, quiz.order) }),
       date: new Date().toISOString(),
       correct: answers.filter((answer, i) => answer === quiz.items[i].correctAnswer).length,
       total: quiz.items.length,
@@ -171,6 +205,7 @@ function App({ repo }) {
   if (screen === 'setup' && !(find(setup.chapter) && validQuestions(find(setup.chapter).questions).length)) {
     screen = 'home';
   }
+  if (screen === 'mixed' && !topics.length) screen = 'home';
 
   const edited = dialog && dialog.index !== undefined ? find(dialog.chapter)?.questions[dialog.index] : undefined;
 
@@ -199,6 +234,7 @@ function App({ repo }) {
             onRemoveSubject={removeSubject}
             onStart={openSetup}
             onAddQuestion={openAdd}
+            onMixed={openMixed}
             changeCount={changes.count}
             onExport={openChanges}
             onList={(id) => { setListChapter(id); setView('questions'); }}
@@ -215,12 +251,22 @@ function App({ repo }) {
             onCancel={() => setView('home')}
           />
         )}
+        {screen === 'mixed' && (
+          <MixedSetup
+            chapters={topics}
+            selection={selection}
+            selected={selectedSubject}
+            mobile={mobile}
+            onStart={() => startMixed(selection.counts)}
+            onCancel={() => setView('home')}
+          />
+        )}
         {screen === 'quiz' && <Quiz quiz={quiz} mobile={mobile} onPick={pick} onNext={next} onExit={() => setView('home')} />}
         {screen === 'result' && (
           <Result
             quiz={quiz}
-            onRetry={() => startQuiz(quiz.chapter, quiz.items.length)}
-            onChangeCount={() => openSetup(quiz.chapter, quiz.items.length)}
+            onRetry={() => (quiz.chapter ? startQuiz(quiz.chapter, quiz.items.length) : startMixed(quiz.counts))}
+            onChange={() => (quiz.chapter ? openSetup(quiz.chapter, quiz.items.length) : openMixed())}
             onHome={() => setView('home')}
             onScores={() => setView('scores')}
           />

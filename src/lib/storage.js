@@ -1,8 +1,10 @@
 import { chapterId } from './chapters';
 
-export const STORAGE_KEY = 'ripasso:v2';
-// Formato precedente, senza materie. Viene letto una volta e lasciato com'è.
-export const OLD_STORAGE_KEY = 'ripasso:v1';
+export const STORAGE_KEY = 'ripasso:v3';
+// Formati precedenti: si leggono una volta e restano com'erano, per le versioni
+// dell'app che li usano ancora.
+export const PREVIOUS_STORAGE_KEY = 'ripasso:v2'; // senza quiz su più argomenti
+export const OLD_STORAGE_KEY = 'ripasso:v1'; // senza materie
 export const BACKUP_KEY = `${STORAGE_KEY}:danneggiato`;
 
 // `subjects`: materie create nell'app, che esistono anche senza capitoli.
@@ -10,12 +12,19 @@ export const emptyData = () => ({ overrides: {}, attempts: [], subjects: [] });
 
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
-function parse(raw, attemptKey) {
+// Un tentativo riguarda un capitolo oppure, se misto, ha un risultato per ognuno.
+const isAttempt = (item) => isObject(item) && (
+  typeof item.chapter === 'string'
+  || (Array.isArray(item.parts) && item.parts.every((part) => isObject(part) && typeof part.chapter === 'string'))
+);
+
+const isOldAttempt = (item) => isObject(item) && typeof item.subject === 'string';
+
+function parse(raw, validAttempt) {
   const data = JSON.parse(raw);
   const overridesOk = isObject(data.overrides)
     && Object.values(data.overrides).every((item) => isObject(item) && (item.deleted || Array.isArray(item.questions)));
-  const attemptsOk = Array.isArray(data.attempts)
-    && data.attempts.every((item) => isObject(item) && typeof item[attemptKey] === 'string');
+  const attemptsOk = Array.isArray(data.attempts) && data.attempts.every(validAttempt);
   const { subjects = [] } = data;
   const subjectsOk = Array.isArray(subjects) && subjects.every((name) => typeof name === 'string');
   if (!overridesOk || !attemptsOk || !subjectsOk) throw new Error('formato');
@@ -38,9 +47,10 @@ export function loadData() {
   let raw = null;
   try {
     raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw !== null) return { data: parse(raw, 'chapter'), error: '' };
+    if (raw === null) raw = window.localStorage.getItem(PREVIOUS_STORAGE_KEY);
+    if (raw !== null) return { data: parse(raw, isAttempt), error: '' };
     raw = window.localStorage.getItem(OLD_STORAGE_KEY);
-    if (raw !== null) return { data: migrate(parse(raw, 'subject')), error: '' };
+    if (raw !== null) return { data: migrate(parse(raw, isOldAttempt)), error: '' };
     return { data: emptyData(), error: '' };
   } catch (e) {
     // Conserva una copia prima che venga sovrascritta.

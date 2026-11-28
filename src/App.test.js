@@ -2,7 +2,7 @@ import { act } from 'react';
 import ReactDOM from 'react-dom/client';
 import { TextEncoder } from 'util';
 import App from './App';
-import { BACKUP_KEY, OLD_STORAGE_KEY, STORAGE_KEY } from './lib/storage';
+import { BACKUP_KEY, OLD_STORAGE_KEY, PREVIOUS_STORAGE_KEY, STORAGE_KEY } from './lib/storage';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 // jsdom non fornisce TextEncoder, i browser sì.
@@ -225,7 +225,7 @@ test('a fine test si può ripetere o cambiare il numero di domande', () => {
   click('Vedi il risultato');
 
   click('Cambia numero di domande');
-  expect(container.querySelector('input[type="number"]').value).toBe('1');
+  expect(container.querySelector('input[aria-label="Numero di domande"]').value).toBe('1');
 });
 
 test('modificando una domanda non valida bisogna scegliere la risposta corretta', () => {
@@ -330,6 +330,144 @@ test('su telefono il pulsante di esportazione sta nella schermata Materie', () =
   addChapter('Nuovo capitolo in Chimica');
   click('Esporta (1)');
   expect(text()).toContain('Chimica / Legami');
+});
+
+const field = (label) => container.querySelector(`input[aria-label="${label}"]`);
+
+const check = (label) => act(() => field(label).click());
+
+const answerAll = () => {
+  const answers = { ...CORRECT, 'Osso del braccio?': 'Omero' };
+  while (!container.querySelector('.result')) {
+    const question = container.querySelector('.question-panel p').textContent;
+    const option = [...container.querySelectorAll('.answer')]
+      .find((item) => item.querySelector('.answer__text').textContent === answers[question]);
+    act(() => option.click());
+    act(() => container.querySelector('.quiz__next button').click());
+  }
+};
+
+const selectBoth = () => {
+  click('Quiz');
+  check('Seleziona tutta la materia Anatomia');
+  check('Seleziona tutta la materia Farmacologia');
+};
+
+test('si sceglie un totale, diviso tra gli argomenti senza superare i disponibili', () => {
+  click('Quiz');
+  expect(text()).toContain('Scegli almeno un capitolo.');
+  check('Seleziona tutta la materia Anatomia');
+  check('Seleziona tutta la materia Farmacologia');
+  click('Tutte (3)');
+  act(() => area('Farmacologia').querySelector('.group__toggle').click());
+  expect(field('Domande per Storia').value).toBe('2');
+  type('#totale', '2');
+  expect(field('Domande per Storia').value).toBe('1');
+  type('#totale', '9');
+  expect(text()).toContain('Scegli un totale da 2 a 3.');
+  expect(findButton('Inizia il quiz').disabled).toBe(true);
+});
+
+test('ogni capitolo si può ritoccare e le frecce del browser non ci sono', () => {
+  selectBoth();
+  const open = container.querySelectorAll('.group__toggle')[1];
+  act(() => open.click());
+  const input = field('Domande per Storia');
+  expect(input.type).toBe('text');
+  click('Una domanda in meno per Storia');
+  expect(field('Domande per Storia').value).toBe('1');
+  expect(container.querySelector('#totale').value).toBe('2');
+  type('input[aria-label="Domande per Storia"]', 'a9');
+  expect(text()).toContain('entro quelle disponibili');
+});
+
+test('il quiz misto salva una sola voce con il dettaglio per argomento', () => {
+  selectBoth();
+  click('Inizia il quiz');
+  expect(text()).toContain('Quiz misto');
+  answerAll();
+
+  expect(text()).toContain('Quiz su più argomenti completato');
+  expect(text()).toContain('Per argomento');
+  const [attempt] = stored().attempts;
+  expect(attempt).toMatchObject({ correct: 3, total: 3 });
+  expect(attempt.chapter).toBeUndefined();
+  expect(attempt.parts).toEqual([
+    { chapter: 'Anatomia/Ossa', correct: 1, total: 1 },
+    { chapter: 'Farmacologia/Storia', correct: 2, total: 2 },
+  ]);
+
+  click('Cambia argomenti o numero');
+  expect(text()).toContain('Il tuo quiz');
+  click('Torna alle materie');
+  expect(area('Ossa').textContent).not.toContain('ultimo');
+
+  click('Punteggi');
+  expect(text()).toContain('Quiz misto');
+  expect(text()).toContain('Ossa 1/1, Storia 2/2');
+  remount();
+  click('Punteggi');
+  expect(text()).toContain('Quiz misto');
+});
+
+test('con un solo argomento il risultato aggiorna il punteggio del capitolo', () => {
+  click('Quiz');
+  check('Seleziona tutta la materia Anatomia');
+  click('Inizia il quiz');
+  answerAll();
+  expect(stored().attempts[0]).toMatchObject({ chapter: 'Anatomia/Ossa', correct: 1, total: 1 });
+});
+
+test('su telefono il quiz misto ha il totale in basso e nessun menu', () => {
+  asPhone();
+  click('Quiz');
+  expect(container.querySelector('.tabbar')).toBeNull();
+  check('Seleziona tutta la materia Anatomia');
+  expect(container.querySelector('.mixed__bar').textContent).toContain('Inizia il quiz (1 domanda)');
+});
+
+test('i filtri si azzerano quando si aggiunge qualcosa', () => {
+  const filter = () => {
+    type('input[aria-label="Cerca materia"]', 'farma');
+    type('input[aria-label="Cerca capitolo"]', 'stor');
+  };
+  const expectEmpty = () => {
+    expect(field('Cerca materia').value).toBe('');
+    expect(field('Cerca capitolo').value).toBe('');
+  };
+
+  filter();
+  click('+ Nuovo capitolo');
+  expectEmpty();
+  // La materia trovata con la ricerca resta quella in vista.
+  expect(container.querySelector('.content h1').textContent).toBe('Farmacologia');
+  expect(field('Nome del nuovo capitolo')).not.toBeNull();
+  click('Annulla');
+
+  filter();
+  click('+ Nuova materia');
+  expectEmpty();
+  click('Annulla');
+
+  filter();
+  click('Aggiungi domanda a Storia');
+  expectEmpty();
+});
+
+test('i punteggi del formato precedente si leggono e restano intatti', () => {
+  unmount();
+  window.localStorage.clear();
+  const previous = JSON.stringify({
+    overrides: {},
+    subjects: ['Chimica'],
+    attempts: [{ chapter: 'Anatomia/Ossa', date: '2026-11-28T10:00:00.000Z', correct: 1, total: 1 }],
+  });
+  window.localStorage.setItem(PREVIOUS_STORAGE_KEY, previous);
+  mount();
+  choose('Anatomia');
+  expect(area('Ossa').textContent).toContain('100%');
+  expect(stored().subjects).toEqual(['Chimica']);
+  expect(window.localStorage.getItem(PREVIOUS_STORAGE_KEY)).toBe(previous);
 });
 
 test('i dati salvati prima delle materie vengono recuperati', () => {

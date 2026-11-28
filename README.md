@@ -38,6 +38,13 @@ Servono da 2 a 10 risposte diverse e `correctAnswer` deve essere identica a una 
 Le domande che non rispettano il formato compaiono nella lista come "da correggere"
 e restano escluse dai quiz.
 
+## Quiz su più argomenti
+
+Il pulsante **Quiz** in "Materie" permette di scegliere più capitoli, anche di materie diverse.
+Il totale viene diviso in parti uguali e ogni numero si può ritoccare. Il risultato mostra il
+dettaglio per argomento e nella cronologia compare come "Quiz misto", senza cambiare l'ultimo
+punteggio dei singoli capitoli. Scegliendo un solo capitolo vale come un normale quiz.
+
 ## Aggiungere o modificare le domande
 
 1. Nell'app crea la materia e il capitolo, poi aggiungi le domande dalla scheda del capitolo.

@@ -4,10 +4,11 @@ import { splitId } from '../lib/chapters';
 const SPOKEN = { right: 'risposta corretta', wrong: 'la tua risposta, sbagliata' };
 const MARKS = { right: 'M5 13l4 4L19 7', wrong: 'M6 6l12 12M18 6L6 18' };
 
+// `quiz.chapter` è assente nel quiz su più argomenti: ogni domanda indica il suo.
 function Quiz({ quiz, mobile, onPick, onNext, onExit }) {
   const { chapter, items, index, picked, answers } = quiz;
-  const names = splitId(chapter);
   const current = items[index];
+  const names = splitId(chapter ?? current.chapter);
   const answered = picked !== null;
   const isCorrect = picked === current.correctAnswer;
   const correct = answers.filter((answer, i) => answer === items[i].correctAnswer).length + (isCorrect ? 1 : 0);
@@ -18,7 +19,9 @@ function Quiz({ quiz, mobile, onPick, onNext, onExit }) {
       <div className="quiz__header">
         <div className="quiz__title">
           <h1 className="subtitle">{names.chapter}</h1>
-          <span className="muted small">{names.subject} · domanda {index + 1} di {items.length} · corrette: {correct}</span>
+          <span className="muted small">
+            {!chapter && 'Quiz misto · '}{names.subject} · domanda {index + 1} di {items.length} · corrette: {correct}
+          </span>
         </div>
         <button
           type="button"
