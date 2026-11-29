@@ -24,14 +24,14 @@ function Setup({ subject, chapter, total, initialCount, onStart, onCancel }) {
         </div>
         <div className="stepper">
           <button type="button" className="icon-button" aria-label="Una domanda in meno" onClick={() => put((Math.floor(count) || 1) - 1)}>−</button>
+          {/* Campo di testo: la tastiera resta numerica e non compaiono le frecce del browser. */}
           <input
-            type="number"
+            type="text"
+            inputMode="numeric"
             className="stepper__input"
-            min="1"
-            max={total}
             aria-label="Numero di domande"
             value={value}
-            onChange={(event) => setValue(event.target.value)}
+            onChange={(event) => setValue(event.target.value.replace(/[^0-9]/g, ''))}
           />
           <button type="button" className="icon-button" aria-label="Una domanda in più" onClick={() => put((Math.floor(count) || 0) + 1)}>+</button>
         </div>

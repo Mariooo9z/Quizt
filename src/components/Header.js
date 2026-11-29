@@ -48,7 +48,7 @@ function Header({ view, mobile, changeCount, onExport, onNavigate }) {
         <header className="header">
           <div className="header__inner"><Logo /></div>
         </header>
-        {view !== 'quiz' && (
+        {view !== 'quiz' && view !== 'mixed' && (
           <nav className="tabbar" aria-label="Sezioni">
             {SECTIONS.map((section) => link(section, 'tabbar__item'))}
           </nav>

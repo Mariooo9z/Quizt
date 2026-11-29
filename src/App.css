@@ -454,9 +454,10 @@ legend {
   gap: 16px;
 }
 
-.stepper input[type='number'] {
+.stepper input.stepper__input {
   width: 128px;
   height: 80px;
+  padding: 0;
   font-size: 44px;
   font-weight: 600;
   text-align: center;
@@ -968,6 +969,175 @@ th {
   overflow-wrap: anywhere;
 }
 
+/* Quiz su più argomenti */
+input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.mixed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.mixed__topics {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mixed__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mixed__title h1 {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+}
+
+.group {
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.group__header,
+.group__row {
+  display: flex;
+  align-items: center;
+}
+
+.check {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.group__toggle {
+  flex-grow: 1;
+  min-width: 0;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 4px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.group__text {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.group__row {
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 56px;
+  padding: 4px 12px 4px 46px;
+  border-top: 1px solid var(--border);
+}
+
+.group__choice {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.qty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qty input[type='text'] {
+  width: 64px;
+  height: 44px;
+  padding: 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mixed input.total-input {
+  height: 64px;
+  padding: 0;
+  font-size: 32px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mixed__summary {
+  flex: 1 1 300px;
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow-md);
+}
+
+.mixed__summary h2 {
+  font-size: 16px;
+}
+
+.mixed__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.mixed__list li {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.quiz-entry {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--frame);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.history__detail {
+  display: block;
+}
+
 /* Esportazione delle modifiche */
 .changes {
   margin: 0;
@@ -1112,8 +1282,84 @@ textarea.code {
     padding-bottom: calc(68px + env(safe-area-inset-bottom));
   }
 
-  .app--quiz {
+  .app--quiz,
+  .app--mixed {
     padding-bottom: 0;
+  }
+
+  /* Quiz su più argomenti: totale e avvio sempre in fondo. */
+  .app--mixed .header {
+    display: none;
+  }
+
+  .mixed {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .mixed__topics {
+    flex: none;
+    gap: 8px;
+  }
+
+  .mixed__title h1 {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .group__row {
+    padding: 4px 8px 4px 12px;
+    gap: 4px;
+  }
+
+  .group__choice {
+    flex-basis: 110px;
+  }
+
+  .qty {
+    gap: 4px;
+  }
+
+  .qty input[type='text'] {
+    width: 52px;
+  }
+
+  .mixed__bar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 -12px -12px;
+    padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--paper);
+  }
+
+  .mixed__bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mixed__bar-row .chip {
+    flex-grow: 1;
+    padding: 0 4px;
+  }
+
+  .mixed__bar .message {
+    min-height: 0;
+  }
+
+  .mixed__bar .message:empty {
+    display: none;
+  }
+
+  .mixed input.total-input {
+    width: 72px;
+    height: 44px;
+    font-size: 18px;
   }
 
   .main {
