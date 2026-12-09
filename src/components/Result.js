@@ -1,11 +1,11 @@
-import { percent } from '../lib/questions';
+import { correctList, isAnswerCorrect, percent } from '../lib/questions';
 import { splitId } from '../lib/chapters';
 import { breakdown } from '../lib/mixedQuiz';
 
 function Result({ quiz, onRetry, onChange, onHome, onScores }) {
   const { chapter, items, answers } = quiz;
   const mixed = !chapter;
-  const correct = answers.filter((answer, i) => answer === items[i].correctAnswer).length;
+  const correct = answers.filter((answer, i) => isAnswerCorrect(items[i], answer)).length;
   const parts = mixed ? breakdown(items, answers, quiz.order) : [];
 
   return (
@@ -47,14 +47,14 @@ function Result({ quiz, onRetry, onChange, onHome, onScores }) {
       )}
       <ul className="list">
         {items.map((item, i) => {
-          const ok = answers[i] === item.correctAnswer;
+          const ok = isAnswerCorrect(item, answers[i]);
           return (
             <li key={`${i}-${item.question}`} className="card row row--between">
               <div className="grow">
                 {mixed && <div className="caption">{splitId(item.chapter).chapter}</div>}
                 <strong>{item.question}</strong>
-                <div className="muted small">La tua risposta: {answers[i]}</div>
-                {!ok && <div className="small">Risposta corretta: {item.correctAnswer}</div>}
+                <div className="muted small">La tua risposta: {[].concat(answers[i]).join(' · ')}</div>
+                {!ok && <div className="small">{correctList(item).length > 1 ? 'Risposte corrette' : 'Risposta corretta'}: {correctList(item).join(' · ')}</div>}
               </div>
               <span className={`pill ${ok ? 'pill--right' : ''}`}>{ok ? 'Corretta' : 'Da ripassare'}</span>
             </li>

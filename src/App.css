@@ -526,6 +526,11 @@ legend {
   border-color: var(--error);
 }
 
+/* Domande con due risposte corrette: la prima scelta resta evidenziata. */
+.answer--selected {
+  border-color: var(--accent);
+}
+
 /* Spunta e croce: l'esito si capisce anche senza distinguere i colori. */
 .answer__mark {
   flex-shrink: 0;

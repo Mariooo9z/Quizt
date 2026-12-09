@@ -1,5 +1,5 @@
 // Logica del quiz su più argomenti. `counts` è { idCapitolo: numeroDiDomande }.
-import { drawQuiz, shuffle } from './questions';
+import { drawQuiz, isAnswerCorrect, shuffle } from './questions';
 
 export const DEFAULT_COUNT = 5;
 
@@ -57,7 +57,7 @@ export function breakdown(items, answers, order) {
       const mine = items.map((item, i) => ({ item, i })).filter(({ item }) => item.chapter === chapter);
       return {
         chapter,
-        correct: mine.filter(({ item, i }) => answers[i] === item.correctAnswer).length,
+        correct: mine.filter(({ item, i }) => isAnswerCorrect(item, answers[i])).length,
         total: mine.length,
       };
     })
