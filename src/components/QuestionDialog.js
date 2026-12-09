@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import Modal from './Modal';
-import { LETTERS, MAX_OPTIONS, MIN_OPTIONS, buildQuestion } from '../lib/questions';
+import { LETTERS, MAX_OPTIONS, MIN_OPTIONS, buildQuestion, correctList, maxCorrect } from '../lib/questions';
 
-const blank = () => ({ text: '', options: ['', '', '', ''], correct: 0 });
+const blank = () => ({ text: '', options: ['', '', '', ''], correct: [0] });
 
 const fromQuestion = (item) => {
   const options = Array.isArray(item?.options) ? item.options.map(String) : [];
@@ -10,8 +10,8 @@ const fromQuestion = (item) => {
   return {
     text: String(item?.question || ''),
     options,
-    // -1 se la risposta corretta non coincide con nessuna: va scelta di nuovo.
-    correct: options.indexOf(item?.correctAnswer),
+    // Le risposte corrette che non coincidono con nessuna opzione vanno scelte di nuovo.
+    correct: correctList(item).map((answer) => options.indexOf(answer)).filter((i) => i >= 0),
   };
 };
 
@@ -28,10 +28,13 @@ function QuestionDialog({ chapter, question, onSave, onClose }) {
   };
 
   const removeOption = (index) => {
-    let { correct } = form;
-    if (correct === index) correct = -1;
-    else if (correct > index) correct -= 1;
+    const correct = form.correct.filter((i) => i !== index).map((i) => (i > index ? i - 1 : i));
     change({ options: form.options.filter((_, i) => i !== index), correct });
+  };
+
+  const toggleCorrect = (index) => {
+    const { correct } = form;
+    change({ correct: correct.includes(index) ? correct.filter((i) => i !== index) : [...correct, index] });
   };
 
   const submit = (event) => {
@@ -59,16 +62,16 @@ function QuestionDialog({ chapter, question, onSave, onClose }) {
           <textarea id="domanda" rows="2" placeholder="Scrivi la domanda" value={form.text} onChange={(event) => change({ text: event.target.value })} />
         </div>
         <fieldset className="stack stack--tight">
-          <legend>Risposte (da {MIN_OPTIONS} a {MAX_OPTIONS}): seleziona quella corretta</legend>
+          <legend>Risposte (da {MIN_OPTIONS} a {MAX_OPTIONS}): spunta tutte le risposte corrette</legend>
           {form.options.map((option, i) => (
             <div key={i} className="option-row">
               <label className="option-row__radio">
                 <input
-                  type="radio"
-                  name="corretta"
-                  aria-label={`La risposta ${LETTERS[i] || i + 1} è quella corretta`}
-                  checked={form.correct === i}
-                  onChange={() => change({ correct: i })}
+                  type="checkbox"
+                  aria-label={`La risposta ${LETTERS[i] || i + 1} è corretta`}
+                  checked={form.correct.includes(i)}
+                  disabled={!form.correct.includes(i) && form.correct.length >= maxCorrect(form.options.length)}
+                  onChange={() => toggleCorrect(i)}
                 />
               </label>
               <input

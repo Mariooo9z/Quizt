@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import ConfirmRemove from './ConfirmRemove';
-import { exportFileName, questionProblem } from '../lib/questions';
+import { correctList, exportFileName, questionProblem } from '../lib/questions';
 
 function QuestionItem({ number, item, mobile, onEdit, onRemove }) {
   const [confirming, setConfirming] = useState(false);
@@ -46,7 +46,7 @@ function QuestionItem({ number, item, mobile, onEdit, onRemove }) {
         <>
           <ul className="options" aria-label="Risposte">
             {options.map((option, i) => {
-              const right = option === item.correctAnswer;
+              const right = correctList(item).includes(option);
               return (
                 <li key={`${i}-${option}`} className={`pill ${right ? 'pill--right' : ''}`}>
                   {String(option)}{right && ' · corretta'}

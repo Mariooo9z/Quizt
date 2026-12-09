@@ -17,7 +17,7 @@ import { pendingChanges } from './lib/changes';
 import useMobile from './lib/useMobile';
 import { STORAGE_KEY, loadData, saveData } from './lib/storage';
 import { chapterId, discardChanges, removeChapter, resolveChapters, saveQuestions, subjectNames } from './lib/chapters';
-import { drawQuiz, nameProblem, validQuestions } from './lib/questions';
+import { correctList, drawQuiz, isAnswerCorrect, nameProblem, validQuestions } from './lib/questions';
 
 const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 
@@ -86,7 +86,7 @@ function App({ repo }) {
       setView('home');
       return;
     }
-    setQuiz({ chapter: id, items, index: 0, picked: null, answers: [] });
+    setQuiz({ chapter: id, items, index: 0, picked: null, selection: [], answers: [] });
     setView('quiz');
   };
 
@@ -108,25 +108,35 @@ function App({ repo }) {
       setView('home');
       return;
     }
-    setQuiz({ counts, order: picked.map((item) => item.id), items, index: 0, picked: null, answers: [] });
+    setQuiz({ counts, order: picked.map((item) => item.id), items, index: 0, picked: null, selection: [], answers: [] });
     setView('quiz');
   };
 
+  // Con due risposte corrette la domanda si chiude solo dopo la seconda scelta.
   const pick = (option) => {
-    setQuiz((current) => (current.picked === null ? { ...current, picked: option } : current));
+    setQuiz((current) => {
+      if (current.picked !== null) return current;
+      const needed = correctList(current.items[current.index]).length;
+      if (needed === 1) return { ...current, picked: option };
+      const chosen = current.selection || [];
+      const selection = chosen.includes(option) ? chosen.filter((value) => value !== option) : [...chosen, option];
+      return selection.length === needed
+        ? { ...current, selection: [], picked: selection }
+        : { ...current, selection };
+    });
   };
 
   const next = () => {
     const answers = [...quiz.answers, quiz.picked];
     if (answers.length < quiz.items.length) {
-      setQuiz({ ...quiz, answers, index: quiz.index + 1, picked: null });
+      setQuiz({ ...quiz, answers, index: quiz.index + 1, picked: null, selection: [] });
       document.documentElement.scrollTop = 0;
       return;
     }
     const attempt = {
       ...(quiz.chapter ? { chapter: quiz.chapter } : { parts: breakdown(quiz.items, answers, quiz.order) }),
       date: new Date().toISOString(),
-      correct: answers.filter((answer, i) => answer === quiz.items[i].correctAnswer).length,
+      correct: answers.filter((answer, i) => isAnswerCorrect(quiz.items[i], answer)).length,
       total: quiz.items.length,
     };
     setData((current) => ({ ...current, attempts: [attempt, ...current.attempts] }));

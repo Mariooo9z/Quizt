@@ -237,7 +237,7 @@ test('modificando una domanda non valida bisogna scegliere la risposta corretta'
   click('Salva modifiche');
   expect(text()).toContain('Seleziona la risposta corretta.');
 
-  act(() => container.querySelector('input[aria-label="La risposta B è quella corretta"]').click());
+  act(() => container.querySelector('input[aria-label="La risposta B è corretta"]').click());
   click('Salva modifiche');
   expect(stored().overrides['Farmacologia/Storia'].questions[2].correctAnswer).toBe('B');
   expect(text()).not.toContain('Non compare nei quiz');
