@@ -100,6 +100,26 @@
     "correctAnswer": "15°C e 25°C"
   },
   {
+    "question": "In caso di intossicazione da paracetamolo quale dei seguenti antidoti è da somministrare?",
+    "options": [
+      "Flumazenil",
+      "Deferoxamina",
+      "N-acetilcisteina",
+      "Naloxone"
+    ],
+    "correctAnswer": "N-acetilcisteina"
+  },
+  {
+    "question": "Secondo l'OMS in italia nel 2019 il tasso di mortalità da avvelenamenti accidentali è stato pasi a : ",
+    "options": [
+      "12.1/100.000 abitanti",
+      "0.03/100.000 abitanti",
+      "0.3/100.000 abitanti",
+      "3.5/100.000 abitanti"
+    ],
+    "correctAnswer": "0.3/100.000 abitanti"
+  },
+  {
     "question": "In caso di intossicazione da eroina è utile somministrare:",
     "options": [
       "Flumazenil",
@@ -170,6 +190,16 @@
     "correctAnswer": "Tutti i precedenti"
   },
   {
+    "question":"Indicare quale tra i seguenti è un deprimente del SNC",
+    "options":[
+      "Etanolo",
+      "Cannabinoidi",
+      "Cocaina",
+      "Nicotina"
+    ],
+    "correctAnswer":"Etanolo"
+  },
+  {
     "question": "Quale tra le seguenti affermazioni relative agli effetti collaterali degli antipsicotici è SBAGLIATA?",
     "options": [
       "L'ipotensione ortostatica è dovuta al blocco degli adrenorecettori",
@@ -222,14 +252,18 @@
     "correctAnswer": "Minore tossicità gastrica"
   },
   {
-    "question": "Quali sono i due FANS che presentano un rischio di tossicità gastrointestinale più basso rispetto all'aspirina?",
+    "question": "Due dei seguenti FANS hanno un rischio di provocare tossicità gastrointestinale più basso rispetto all'aspirina, indicare quali:",
     "options": [
-      "Ketoprofene e Piroxicam",
-      "Piroxicam e Ketorolac",
-      "Diclofenac e Nimesulide",
-      "Ketoprofene e Ketorolac"
+      "Ketoprofene",
+      "Piroxicam",
+      "Diclofenac",
+      "Nimesulide",
+      "Ketorolac"
     ],
-    "correctAnswer": "Diclofenac e Nimesulide"
+    "correctAnswer": [
+      "Diclofenac",
+      "Nimesulide"
+    ]
   },
   {
     "question": "Uno dei seguenti farmaci è un efficace analgesico e antipiretico, ma solo un debole antinfiammatorio. Indicare quale:",
@@ -245,32 +279,44 @@
   {
     "question": "Quale coppia di farmaci è in grado di rallentare l'erosione ossea in corso di artrite reumatoide?",
     "options": [
-      "Infliximab e Metotrexate",
-      "Piroxicam e Nimesulide",
-      "Nimesulide e Fenobarbital",
-      "Piroxicam e Fenobarbital"
+      "Infliximab",
+      "Metotrexate",
+      "Piroxicam",
+      "Nimesulide",
+      "Fenobarbital"
     ],
-    "correctAnswer": "Infliximab e Metotrexate"
+    "correctAnswer": [
+      "Infliximab",
+      "Metotrexate"
+    ]
   },
   {
     "question": "In quali due patologie vengono utilizzati i corticosteroidi?",
     "options": [
-      "Morbo di Parkinson e diabete mellito",
-      "Asma bronchiale e artrite reumatoide",
-      "Diabete mellito e scompenso cardiaco",
-      "Morbo di Parkinson e scompenso cardiaco"
+      "Morbo di Parkinson",
+      "Diabete mellito",
+      "Asma bronchiale",
+      "Artrite reumatoide",
+      "Scompenso cardiaco"
     ],
-    "correctAnswer": "Asma bronchiale e artrite reumatoide"
+    "correctAnswer": [
+      "Asma bronchiale",
+      "Artrite reumatoide"
+    ]
   },
   {
     "question": "Quali sono due effetti caratteristici dell'uso prolungato di corticosteroidi?",
     "options": [
-      "Diminuzione dell'appetito e ipoglicemia",
-      "Debolezza muscolare e osteoporosi",
-      "Ipotensione e ipoglicemia",
-      "Diminuzione dell'appetito e ipotensione"
+      "Diminuzione dell'appetito",
+      "Ipoglicemia",
+      "Debolezza muscolare",
+      "Osteoporosi",
+      "Ipotensione"
     ],
-    "correctAnswer": "Debolezza muscolare e osteoporosi"
+    "correctAnswer": [
+      "Debolezza muscolare",
+      "Osteoporosi"
+    ]
   },
   {
     "question": "L'associazione tra un FANS e i glucocorticoidi può aumentare il rischio di:",
@@ -285,22 +331,30 @@
   {
     "question": "Quali due farmaci sono utilizzati nella prevenzione del rigetto dopo trapianto di organo?",
     "options": [
-      "Etanercept e Adalimumab",
-      "Adalimumab e Clorochina",
-      "Tacrolimus e Ciclosporina",
-      "Etanercept e Clorochina"
+      "Etanercept",
+      "Adalimumab",
+      "Clorochina",
+      "Tacrolimus",
+      "Ciclosporina"
     ],
-    "correctAnswer": "Tacrolimus e Ciclosporina"
+    "correctAnswer": [
+      "Tacrolimus",
+      "Ciclosporina"
+    ]
   },
   {
     "question": "Quali due farmaci sono indicati nell'attacco acuto di gotta?",
     "options": [
-      "Allopurinolo e Clorochina",
-      "Colchicina e Indometacina",
-      "Tacrolimus e Allopurinolo",
-      "Clorochina e Tacrolimus"
+      "Allopurinolo",
+      "Clorochina",
+      "Colchicina",
+      "Indometacina",
+      "Tacrolimus"
     ],
-    "correctAnswer": "Colchicina e Indometacina"
+    "correctAnswer": [
+      "Colchicina",
+      "Indometacina"
+    ]
   },
   {
     "question": "Se un nitrato organico viene somministrato ripetutamente alle stesse dosi, quale affermazione è corretta?",
