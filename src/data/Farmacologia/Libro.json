@@ -190,14 +190,14 @@
     "correctAnswer": "Tutti i precedenti"
   },
   {
-    "question":"Indicare quale tra i seguenti è un deprimente del SNC",
-    "options":[
+    "question": "Indicare quale tra i seguenti è un deprimente del SNC",
+    "options": [
       "Etanolo",
       "Cannabinoidi",
       "Cocaina",
       "Nicotina"
     ],
-    "correctAnswer":"Etanolo"
+    "correctAnswer": "Etanolo"
   },
   {
     "question": "Quale tra le seguenti affermazioni relative agli effetti collaterali degli antipsicotici è SBAGLIATA?",
@@ -260,7 +260,8 @@
       "Nimesulide",
       "Ketorolac"
     ],
-    "correctAnswer": [
+    "correctAnswer": "Diclofenac",
+    "correctAnswers": [
       "Diclofenac",
       "Nimesulide"
     ]
@@ -285,7 +286,8 @@
       "Nimesulide",
       "Fenobarbital"
     ],
-    "correctAnswer": [
+    "correctAnswer": "Infliximab",
+    "correctAnswers": [
       "Infliximab",
       "Metotrexate"
     ]
@@ -299,7 +301,8 @@
       "Artrite reumatoide",
       "Scompenso cardiaco"
     ],
-    "correctAnswer": [
+    "correctAnswer": "Asma bronchiale",
+    "correctAnswers": [
       "Asma bronchiale",
       "Artrite reumatoide"
     ]
@@ -313,9 +316,10 @@
       "Osteoporosi",
       "Ipotensione"
     ],
-    "correctAnswer": [
-      "Debolezza muscolare",
-      "Osteoporosi"
+    "correctAnswer": "Osteoporosi",
+    "correctAnswers": [
+      "Osteoporosi",
+      "Debolezza muscolare"
     ]
   },
   {
@@ -337,7 +341,8 @@
       "Tacrolimus",
       "Ciclosporina"
     ],
-    "correctAnswer": [
+    "correctAnswer": "Tacrolimus",
+    "correctAnswers": [
       "Tacrolimus",
       "Ciclosporina"
     ]
@@ -351,7 +356,8 @@
       "Indometacina",
       "Tacrolimus"
     ],
-    "correctAnswer": [
+    "correctAnswer": "Colchicina",
+    "correctAnswers": [
       "Colchicina",
       "Indometacina"
     ]
