@@ -461,5 +461,306 @@
       "Ivabradina"
     ],
     "correctAnswer": "Ivabradina"
+  },
+  {
+    "question": "La fase dello studio di un farmaco in cui si osserva un allargamento del numero dei centri ospedalieri coinvolti nella sperimentazione è:",
+    "options": [
+      "Fase I",
+      "Fase II",
+      "Fase III",
+      "Fase IV"
+    ],
+    "correctAnswer": "Fase III"
+  },
+  {
+    "question": "I recettori metabotropici:",
+    "options": [
+      "Sono canali ionici attivati da ligando",
+      "Hanno a che fare con l'assorbimento dei nutrienti utili al metabolismo",
+      "Sono esclusivamente nucleari",
+      "Sono recettori accoppiati alle proteine G (GPCR)"
+    ],
+    "correctAnswer": "Sono recettori accoppiati alle proteine G (GPCR)"
+  },
+  {
+    "question": "Quale affermazione è possibile effettuare riguardo il seguente grafico che riporta l'effetto di un farmaco in funzione del logaritmo della sua concentrazione (effetto % da 0 a 100 in funzione di log [F] da -10 a -4, con curve per i farmaci A, B e C):",
+    "options": [
+      "Il farmaco A ed il farmaco B hanno la medesima potenza.",
+      "I farmaci A, B e C sono tutti degli agonisti parziali",
+      "I farmaci A e B hanno la stessa efficacia",
+      "Il farmaco C è un agonista inverso"
+    ],
+    "correctAnswer": "I farmaci A e B hanno la stessa efficacia"
+  },
+  {
+    "question": "L'indice terapeutico di un farmaco è un parametro farmacologico che è indice della sicurezza di un farmaco. Esso risulta da un rapporto tra:",
+    "options": [
+      "La Dose Letale 50 e Dose Efficace 50",
+      "La clearance e la biodisponibilità",
+      "Il pH urinario e quello ematico",
+      "Nessuna delle precedenti"
+    ],
+    "correctAnswer": "La Dose Letale 50 e Dose Efficace 50"
+  },
+  {
+    "question": "Tra i fattori che influenzano l'assorbimento di un farmaco in seguito a somministrazione orale quale è da escludere.",
+    "options": [
+      "Assunzione di cibo",
+      "Formulazione del farmaco",
+      "Tempo di svuotamento gastrico",
+      "Difficoltà nella minzione"
+    ],
+    "correctAnswer": "Difficoltà nella minzione"
+  },
+  {
+    "question": "Le reazioni metaboliche di fase 1:",
+    "options": [
+      "Scindono le molecole farmacologiche in atomi",
+      "Avvengono principalmente a livello dei reni",
+      "Consistono nel legame dei farmaci a derivati dell'acido glucuronico",
+      "Introducono gruppi funzionali chimici all'interno della molecola farmacologica"
+    ],
+    "correctAnswer": "Introducono gruppi funzionali chimici all'interno della molecola farmacologica"
+  },
+  {
+    "question": "Indicare quale dei seguenti farmaci è un antiepilettico:",
+    "options": [
+      "Fenitoina",
+      "Fluoxetina",
+      "Amitriptilina",
+      "Olanzapina",
+      "Quetiapina"
+    ],
+    "correctAnswer": "Fenitoina"
+  },
+  {
+    "question": "Indicare quale delle affermazioni sotto elencate è sbagliata:",
+    "options": [
+      "I farmaci inibitori delle colinesterasi accelerano la degradazione metabolica dell'acetilcolina diminuendone gli effetti farmacologici",
+      "I farmaci inibitori delle colinesterasi inibiscono la degradazione metabolica dell'acetilcolina ed hanno perciò effetti parasimpaticomimetici",
+      "I farmaci parasimpaticomimetici mimano l'effetto dell'acetilcolina",
+      "I farmaci bloccanti gangliari agiscono bloccando i recettori nicotinici."
+    ],
+    "correctAnswer": "I farmaci inibitori delle colinesterasi accelerano la degradazione metabolica dell'acetilcolina diminuendone gli effetti farmacologici"
+  },
+  {
+    "question": "L'attività intrinseca di un farmaco indica:",
+    "options": [
+      "La capacità che ha il farmaco di attivare un recettore",
+      "La forza con cui un farmaco si lega la recettore",
+      "Nel caso in cui essa è uguale ad 1 siamo in presenza di un antagonista pieno",
+      "Può avere valori compresi tra 0 e 100"
+    ],
+    "correctAnswer": "La capacità che ha il farmaco di attivare un recettore"
+  },
+  {
+    "question": "La potenza di due o più farmaci può essere confrontata:",
+    "options": [
+      "A partire dalla biodisponibilità delle due formulazioni;",
+      "Calcolando l'indice terapeutico",
+      "Utilizzando le curve dose-risposta",
+      "Mediante indicazione della durata degli studi clinici"
+    ],
+    "correctAnswer": "Utilizzando le curve dose-risposta"
+  },
+  {
+    "question": "Indicare cosa si intende per EC50.",
+    "options": [
+      "Efficacia massima",
+      "Potenza farmacologica",
+      "Concentrazione di farmaco in grado di dare il 50% dell'effetto massimo",
+      "Concentrazione di farmaco efficace nel 50% dei casi"
+    ],
+    "correctAnswer": "Concentrazione di farmaco in grado di dare il 50% dell'effetto massimo"
+  },
+  {
+    "question": "L'associazione Amoxicillina- Acido Clavulanico rappresenta una associazione tra:",
+    "options": [
+      "Penicillina- Farmaco Antivirale",
+      "Penicillina – Inibitore Beta-lattamasi",
+      "Cefalosporina- Inibitore Beta-lattamasi",
+      "Farmaco Antivirale-Inibitore Beta-lattamasi",
+      "Antifungino- Antivirale."
+    ],
+    "correctAnswer": "Penicillina – Inibitore Beta-lattamasi"
+  },
+  {
+    "question": "Un farmaco con clearance pari a 0 (zero) è un farmaco :",
+    "options": [
+      "Completamente riassorbito",
+      "Completamente eliminato",
+      "Eliminato parzialmente",
+      "Riassorbito parzialmente"
+    ],
+    "correctAnswer": "Completamente riassorbito"
+  },
+  {
+    "question": "Indicare il meccanismo d'azione col quale agisce la ranitidina:",
+    "options": [
+      "Blocco Na+/K+ ATPasi",
+      "Blocco pompa protonica",
+      "Antagonismo dei recettori H2 dell'istamina",
+      "Blocco release di noradrenalina"
+    ],
+    "correctAnswer": "Antagonismo dei recettori H2 dell'istamina"
+  },
+  {
+    "question": "Le reazioni avverse di tipo B:",
+    "options": [
+      "Sono reazioni bizzarre, non preventivabili",
+      "Dipendono dalla concentrazione di farmaco",
+      "Sono precedute dalla liberazione di un notevole quantitativo di ioni calcio",
+      "Attivano l'apoptosi intracellulare."
+    ],
+    "correctAnswer": "Sono reazioni bizzarre, non preventivabili"
+  },
+  {
+    "question": "Solo uno dei farmaci sotto elencati inibisce in maniera irreversibile la COX-1, indicare quale:",
+    "options": [
+      "Paracetamolo",
+      "Nimesulide",
+      "Acido acetilsalicilico",
+      "Acido mefenamico",
+      "Diclofenac"
+    ],
+    "correctAnswer": "Acido acetilsalicilico"
+  },
+  {
+    "question": "La farmacovigilanza si occupa di:",
+    "options": [
+      "Vigilare sulla quantità di farmaci venduti negli ospedali",
+      "Individuare le molecole farmacologiche promettenti per una successiva sperimentazione clinica",
+      "Controllo e sorveglianza dei farmaci già immessi in commercio",
+      "Studiare l'efficacia di un farmaco"
+    ],
+    "correctAnswer": "Controllo e sorveglianza dei farmaci già immessi in commercio"
+  },
+  {
+    "question": "Gli antagonisti recettoriali hanno solo una tra le seguenti proprietà:",
+    "options": [
+      "Elevata attività intrinseca ma bassa affinità per il recettore che legano",
+      "Attività intrinseca nulla",
+      "Capacità di desensitizzare il recettore",
+      "Provocano internalizzazione dei recettori che legano"
+    ],
+    "correctAnswer": "Attività intrinseca nulla"
+  },
+  {
+    "question": "L'attivazione del sistema nervoso simpatico può produrre tutte le seguenti risposte TRANNE:",
+    "options": [
+      "Vasocostrizione",
+      "Midriasi",
+      "Tachicardia",
+      "Sonnolenza"
+    ],
+    "correctAnswer": "Sonnolenza"
+  },
+  {
+    "question": "A proposito degli anestetici locali è possibile affermare che:",
+    "options": [
+      "Agiscono bloccando i recettori del glutammato",
+      "Agiscono bloccando i recettori metabotropici periferici",
+      "Agiscono bloccando i canali nicotinici",
+      "Nessuna delle precedenti"
+    ],
+    "correctAnswer": "Nessuna delle precedenti"
+  },
+  {
+    "question": "Indicare quale tra le seguenti benzodiazepine ha l'emivita più breve:",
+    "options": [
+      "Oxazepam",
+      "Triazolam",
+      "Diazepam",
+      "Nitrazepam"
+    ],
+    "correctAnswer": "Triazolam"
+  },
+  {
+    "question": "Indicare su quale dei bersagli sotto elencati agisce la cefalosporina:",
+    "options": [
+      "Membrana citoplasmatica batterica",
+      "Subunità ribosomiale 50 S",
+      "DNA girasi",
+      "Parete batterica",
+      "Nessuno dei precedenti"
+    ],
+    "correctAnswer": "Parete batterica"
+  },
+  {
+    "question": "La scopolamina è un antagonista selettivo di uno solo dei recettori sotto elencati, indicare quali:",
+    "options": [
+      "Nicotinici",
+      "Muscarinici",
+      "GABAergici",
+      "Alfa1-adrenergici",
+      "Istaminergici"
+    ],
+    "correctAnswer": "Muscarinici"
+  },
+  {
+    "question": "Indicare a quale classe di farmaci appartiene il captopril:",
+    "options": [
+      "Diuretici",
+      "ACE-inibitori",
+      "Beta-bloccanti",
+      "Sartani",
+      "Nessuna delle precedenti"
+    ],
+    "correctAnswer": "ACE-inibitori"
+  },
+  {
+    "question": "Indicare quali tra i seguenti è un effetto dei glucocorticoidi :",
+    "options": [
+      "Iperglicemia",
+      "Ipercolesterolemia",
+      "Ipercalcemia",
+      "Nessuno dei precedenti",
+      "Tutti i precedenti"
+    ],
+    "correctAnswer": "Iperglicemia"
+  },
+  {
+    "question": "Solo uno degli antimicotici sottoelencati viene utilizzato per uso topico, indicarlo:",
+    "options": [
+      "Amfotericina B",
+      "Flucitosina",
+      "Ketoconazolo",
+      "Caspofungina",
+      "Tutti i precedenti"
+    ],
+    "correctAnswer": "Ketoconazolo"
+  },
+  {
+    "question": "Indicare per quanto tempo dura l'effetto antiaggregante dell'acido acetil salicilico:",
+    "options": [
+      "1 giorno",
+      "3 giorni",
+      "10 giorni",
+      "30 giorni"
+    ],
+    "correctAnswer": "10 giorni"
+  },
+  {
+    "question": "Indicare quali tra i seguenti farmaci antiasmatici attiva i recettori Beta2:",
+    "options": [
+      "Salmeterolo",
+      "Montelukast",
+      "Zileuton",
+      "Cromoglicolato sodico",
+      "Nessuno dei precedenti"
+    ],
+    "correctAnswer": "Salmeterolo"
+  },
+  {
+    "question": "Indicare l'opzione corretta in caso di intossicazione da eroina:",
+    "options": [
+      "Naltrexone per via orale",
+      "Naltrexone per via parenterale",
+      "Naloxone per via orale",
+      "Naloxone per via parenterale.",
+      "1 e 4 corrette",
+      "2 e 3 corrette"
+    ],
+    "correctAnswer": "Naloxone per via parenterale."
   }
 ]
